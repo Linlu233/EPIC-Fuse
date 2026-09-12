@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Tuple
@@ -20,6 +21,9 @@ SUPPORTED_DATASETS = {
     "amz_photo",
     "amazon_photo",
     "photo",
+    "coauthor_cs",
+    "coauthor",
+    "ms_academic_cs",
     "cora",
     "co_ra",
     "twitch_en",
@@ -154,13 +158,13 @@ def load_pubmed(root: Path) -> Data:
     return Data(x=x, edge_index=edge_index, y=y)
 
 
-def load_amazon_photo(root: Path) -> Data:
-    npz_path = root / "amz_Photo" / "ms_academic_cs.npz"
+def _load_npz_graph(npz_path: Path) -> Data:
     payload = np.load(npz_path, allow_pickle=True)
     adj = sp.csr_matrix(
         (payload["adj_data"], payload["adj_indices"], payload["adj_indptr"]),
         shape=tuple(payload["adj_shape"]),
     )
+    adj = adj.maximum(adj.T)
     attrs = sp.csr_matrix(
         (payload["attr_data"], payload["attr_indices"], payload["attr_indptr"]),
         shape=tuple(payload["attr_shape"]),
@@ -168,9 +172,17 @@ def load_amazon_photo(root: Path) -> Data:
     row, col = sp.triu(adj, k=1).nonzero()
     edge_index = torch.tensor(np.vstack([row, col]), dtype=torch.long)
     edge_index = to_undirected(edge_index, num_nodes=adj.shape[0])
-    x = torch.tensor(attrs.toarray(), dtype=torch.float32)
+    x = torch.from_numpy(attrs.toarray().astype(np.float32, copy=False))
     y = torch.tensor(payload["labels"], dtype=torch.long)
     return Data(x=x, edge_index=edge_index, y=y)
+
+
+def load_amazon_photo(root: Path) -> Data:
+    return _load_npz_graph(root / "Amazon_Photo" / "amazon_electronics_photo.npz")
+
+
+def load_coauthor_cs(root: Path) -> Data:
+    return _load_npz_graph(root / "amz_Photo" / "ms_academic_cs.npz")
 
 
 def load_twitch_en(root: Path) -> Data:
@@ -262,7 +274,7 @@ def load_cora(root: Path) -> Data:
                 edges.append((id_to_idx[src], id_to_idx[dst]))
 
     edge_index = _build_undirected_edge_index(edges, num_nodes=len(paper_ids))
-    return Data(x=torch.tensor(x, dtype=torch.float32), edge_index=edge_index, y=y)
+    return Data(x=torch.from_numpy(x), edge_index=edge_index, y=y)
 
 
 def load_data(dataset_name: str, root: str = "datasets", normalize_features: bool = False) -> Data:
@@ -281,6 +293,15 @@ def load_data(dataset_name: str, root: str = "datasets", normalize_features: boo
         data = load_cora(root_path)
     elif dataset_key in {"twitch_en", "twitch"}:
         data = load_twitch_en(root_path)
+    elif dataset_key in {"coauthor_cs", "coauthor", "ms_academic_cs", "amz_photo"}:
+        if dataset_key == "amz_photo":
+            warnings.warn(
+                "'amz_photo' is a legacy alias for Coauthor CS. "
+                "Use 'amazon_photo' for the real Amazon Photo dataset.",
+                FutureWarning,
+                stacklevel=2,
+            )
+        data = load_coauthor_cs(root_path)
     else:
         data = load_amazon_photo(root_path)
 

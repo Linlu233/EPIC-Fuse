@@ -9,10 +9,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--datasets",
         type=str,
-        default="Citeseer,DBLP,PubMed,amz_Photo",
+        default="Citeseer,DBLP,PubMed,Amazon_Photo",
         help=(
             "Comma-separated dataset names. Supported: "
-            "Citeseer, DBLP, PubMed, amz_Photo, CoRA, Twitch_EN"
+            "Citeseer, DBLP, PubMed, Amazon_Photo, Coauthor_CS, CoRA, Twitch_EN"
         ),
     )
     parser.add_argument(
@@ -73,6 +73,17 @@ def build_parser() -> argparse.ArgumentParser:
         type=str,
         default="aslam_benchmark_summary.json",
         help="JSON filename for the current experiment summary.",
+    )
+    parser.add_argument(
+        "--save_best_checkpoints",
+        action="store_true",
+        help="Save the validation-selected model state for independent external evaluation.",
+    )
+    parser.add_argument(
+        "--checkpoint_dir",
+        type=str,
+        default="results/checkpoints",
+        help="Root directory for validation-selected checkpoints.",
     )
     return parser
 

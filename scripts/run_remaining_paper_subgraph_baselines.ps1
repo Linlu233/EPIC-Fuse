@@ -97,11 +97,11 @@ $tasks = @(
     @{ EnvName = "seal"; ModelName = "seal"; Dataset = "Twitch_EN"; Seed = 6; Runs = 2; SummaryName = "paper_baselines_seal_twitch_en.json" }
     @{ EnvName = "seal"; ModelName = "seal"; Dataset = "Twitch_EN"; Seed = 8; Runs = 2; SummaryName = "paper_baselines_seal_twitch_en.json" }
     @{ EnvName = "seal"; ModelName = "seal"; Dataset = "Twitch_EN"; Seed = 10; Runs = 2; SummaryName = "paper_baselines_seal_twitch_en.json" }
-    @{ EnvName = "seal"; ModelName = "seal"; Dataset = "amz_Photo"; Seed = 2; Runs = 2; SummaryName = "paper_baselines_seal_amz_photo.json" }
-    @{ EnvName = "seal"; ModelName = "seal"; Dataset = "amz_Photo"; Seed = 4; Runs = 2; SummaryName = "paper_baselines_seal_amz_photo.json" }
-    @{ EnvName = "seal"; ModelName = "seal"; Dataset = "amz_Photo"; Seed = 6; Runs = 2; SummaryName = "paper_baselines_seal_amz_photo.json" }
-    @{ EnvName = "seal"; ModelName = "seal"; Dataset = "amz_Photo"; Seed = 8; Runs = 2; SummaryName = "paper_baselines_seal_amz_photo.json" }
-    @{ EnvName = "seal"; ModelName = "seal"; Dataset = "amz_Photo"; Seed = 10; Runs = 2; SummaryName = "paper_baselines_seal_amz_photo.json" }
+    @{ EnvName = "seal"; ModelName = "seal"; Dataset = "coauthor_cs"; Seed = 2; Runs = 2; SummaryName = "paper_baselines_seal_coauthor_cs.json" }
+    @{ EnvName = "seal"; ModelName = "seal"; Dataset = "coauthor_cs"; Seed = 4; Runs = 2; SummaryName = "paper_baselines_seal_coauthor_cs.json" }
+    @{ EnvName = "seal"; ModelName = "seal"; Dataset = "coauthor_cs"; Seed = 6; Runs = 2; SummaryName = "paper_baselines_seal_coauthor_cs.json" }
+    @{ EnvName = "seal"; ModelName = "seal"; Dataset = "coauthor_cs"; Seed = 8; Runs = 2; SummaryName = "paper_baselines_seal_coauthor_cs.json" }
+    @{ EnvName = "seal"; ModelName = "seal"; Dataset = "coauthor_cs"; Seed = 10; Runs = 2; SummaryName = "paper_baselines_seal_coauthor_cs.json" }
     @{ EnvName = "seal"; ModelName = "seal"; Dataset = "PubMed"; Seed = 2; Runs = 2; SummaryName = "paper_baselines_seal_pubmed.json" }
     @{ EnvName = "seal"; ModelName = "seal"; Dataset = "PubMed"; Seed = 4; Runs = 2; SummaryName = "paper_baselines_seal_pubmed.json" }
     @{ EnvName = "seal"; ModelName = "seal"; Dataset = "PubMed"; Seed = 6; Runs = 2; SummaryName = "paper_baselines_seal_pubmed.json" }
@@ -137,16 +137,16 @@ $tasks = @(
     @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "PubMed"; Seed = 9; Runs = 1; SummaryName = "paper_baselines_bsal_pubmed.json" }
     @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "PubMed"; Seed = 10; Runs = 1; SummaryName = "paper_baselines_bsal_pubmed.json" }
     @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "PubMed"; Seed = 11; Runs = 1; SummaryName = "paper_baselines_bsal_pubmed.json" }
-    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "amz_Photo"; Seed = 2; Runs = 1; SummaryName = "paper_baselines_bsal_amz_photo.json" }
-    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "amz_Photo"; Seed = 3; Runs = 1; SummaryName = "paper_baselines_bsal_amz_photo.json" }
-    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "amz_Photo"; Seed = 4; Runs = 1; SummaryName = "paper_baselines_bsal_amz_photo.json" }
-    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "amz_Photo"; Seed = 5; Runs = 1; SummaryName = "paper_baselines_bsal_amz_photo.json" }
-    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "amz_Photo"; Seed = 6; Runs = 1; SummaryName = "paper_baselines_bsal_amz_photo.json" }
-    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "amz_Photo"; Seed = 7; Runs = 1; SummaryName = "paper_baselines_bsal_amz_photo.json" }
-    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "amz_Photo"; Seed = 8; Runs = 1; SummaryName = "paper_baselines_bsal_amz_photo.json" }
-    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "amz_Photo"; Seed = 9; Runs = 1; SummaryName = "paper_baselines_bsal_amz_photo.json" }
-    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "amz_Photo"; Seed = 10; Runs = 1; SummaryName = "paper_baselines_bsal_amz_photo.json" }
-    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "amz_Photo"; Seed = 11; Runs = 1; SummaryName = "paper_baselines_bsal_amz_photo.json" }
+    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "coauthor_cs"; Seed = 2; Runs = 1; SummaryName = "paper_baselines_bsal_coauthor_cs.json" }
+    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "coauthor_cs"; Seed = 3; Runs = 1; SummaryName = "paper_baselines_bsal_coauthor_cs.json" }
+    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "coauthor_cs"; Seed = 4; Runs = 1; SummaryName = "paper_baselines_bsal_coauthor_cs.json" }
+    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "coauthor_cs"; Seed = 5; Runs = 1; SummaryName = "paper_baselines_bsal_coauthor_cs.json" }
+    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "coauthor_cs"; Seed = 6; Runs = 1; SummaryName = "paper_baselines_bsal_coauthor_cs.json" }
+    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "coauthor_cs"; Seed = 7; Runs = 1; SummaryName = "paper_baselines_bsal_coauthor_cs.json" }
+    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "coauthor_cs"; Seed = 8; Runs = 1; SummaryName = "paper_baselines_bsal_coauthor_cs.json" }
+    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "coauthor_cs"; Seed = 9; Runs = 1; SummaryName = "paper_baselines_bsal_coauthor_cs.json" }
+    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "coauthor_cs"; Seed = 10; Runs = 1; SummaryName = "paper_baselines_bsal_coauthor_cs.json" }
+    @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "coauthor_cs"; Seed = 11; Runs = 1; SummaryName = "paper_baselines_bsal_coauthor_cs.json" }
     @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "CoRA"; Seed = 2; Runs = 1; SummaryName = "paper_baselines_bsal_cora.json" }
     @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "CoRA"; Seed = 3; Runs = 1; SummaryName = "paper_baselines_bsal_cora.json" }
     @{ EnvName = "bsal"; ModelName = "bsal"; Dataset = "CoRA"; Seed = 4; Runs = 1; SummaryName = "paper_baselines_bsal_cora.json" }

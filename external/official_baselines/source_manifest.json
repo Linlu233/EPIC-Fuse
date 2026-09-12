@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "generated_on": "2026-08-17",
+  "timezone": "Asia/Shanghai",
+  "checkout_policy": "Each repository is checked out at the exact detached commit below. Adapters must consume the project-generated fixed split artifacts and must not resplit, resample, or add validation/test edges to the message-passing graph.",
+  "repositories": [
+    {
+      "name": "LPFormer",
+      "remote": "https://github.com/HarryShomer/LPFormer.git",
+      "commit": "3ca80aba3bd1ba4903ec5c042608e4a034110c9f",
+      "readme": {
+        "path": "README.md",
+        "sha256": "661f762ff82fa848c6afb142cff1ee15db725c679008570eee4256803ebac60a"
+      },
+      "dependency_files": [
+        {
+          "path": "requirements.txt",
+          "sha256": "e06a19fca8510ff07e8e3bf504a8f033bf0e8574a18b1ff96b276d797ab535df"
+        }
+      ],
+      "license": {
+        "spdx": null,
+        "file": null,
+        "status": "No license file exists at the pinned commit; the GitHub license endpoint returned HTTP 404 on 2026-08-17. Redistribution and publication packaging require author clarification."
+      },
+      "environment_note": "Pinned requirements specify torch==1.13.0 and torch_geometric==2.2.0; use an isolated environment."
+    },
+    {
+      "name": "BUDDY",
+      "remote": "https://github.com/melifluos/subgraph-sketching.git",
+      "commit": "3562d94a07d1166faa0949030824bf75ad9bb2c4",
+      "readme": {
+        "path": "README.md",
+        "sha256": "1a5e5ed1c94bb5764e82cb79e290c162f35052abb5be76c64f81faa35cb6d7fd"
+      },
+      "dependency_files": [],
+      "license": {
+        "spdx": "Apache-2.0",
+        "file": "LICENSE",
+        "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5"
+      },
+      "environment_note": "README specifies Python >=3.9, PyTorch 1.13, PyG 2.2.0 and matching compiled PyG extensions; use an isolated environment."
+    },
+    {
+      "name": "NBFNet",
+      "remote": "https://github.com/DeepGraphLearning/NBFNet.git",
+      "commit": "eb49ff2770d1629edb04e96c9a6d7fee809097f2",
+      "readme": {
+        "path": "README.md",
+        "sha256": "933208de9f447df781dcc74890023f65ded7d620afec1a6af93fa3c143313f66"
+      },
+      "dependency_files": [
+        {
+          "path": "requirements.txt",
+          "sha256": "b5a9f8afb3defbfc3369e6c6d35868925289a4d5f33a79c3c9cd3a2d656deb84"
+        }
+      ],
+      "license": {
+        "spdx": "MIT",
+        "file": "LICENSE",
+        "sha256": "85afb4d6ad388943d0169d8ff549c9208d33b74968b6349721a59ea07af7f390"
+      },
+      "environment_note": "Requirements include torchdrug>=0.1.2 and compiled PyG extensions; use an isolated compatibility environment."
+    }
+  ],
+  "nf_bot_iot": {
+    "selected_release": {
+      "title": "NF-BoT-IoT",
+      "doi": "10.48610/62e6d80",
+      "publisher": "The University of Queensland",
+      "landing_page": "https://espace.library.uq.edu.au/view/UQ:62e6d80",
+      "reported_size": "46MB",
+      "feature_description": "NetFlow version 1 with 8 basic NetFlow features",
+      "rights_uri": "https://guides.library.uq.edu.au/deposit_your_data/terms_and_conditions",
+      "academic_use_note": "DataCite description grants perpetual academic-research use after citing the associated paper; commercial use requires agreement with the authors."
+    },
+    "alternative_release": {
+      "title": "NF-BoT-IoT-v2",
+      "doi": "10.48610/ec73920",
+      "publisher": "The University of Queensland",
+      "landing_page": "https://espace.library.uq.edu.au/view/UQ:ec73920",
+      "reported_size": "438MB (zipped) or 5GB",
+      "feature_description": "NetFlow version 2 with 43 extended NetFlow features"
+    },
+    "download_status": "OFFICIAL_ARCHIVES_DOWNLOADED_AND_SCHEMA_AUDITED",
+    "download_url": "https://rdm.uq.edu.au/files/48fa1900-ef9c-11ed-827d-e762de186848",
+    "download_evidence": "The v1 archive was retrieved from the official UQ RDM record and its BagIt payload/tag manifests (2 payload entries + 3 tag entries) all match. The v2 archive was retrieved from the official UQ RDM record and its archive entry names, sizes, feature dictionary, and header were inspected.",
+    "v1_archive": {
+      "relative_path": "datasets/NF_BoT_IoT/source/UQ_62e6d80_NF-BoT-IoT.zip",
+      "bytes": 2632048,
+      "sha256": "091B10AE174EED345E5E8695273948DD85304266DBC1CEA4C119B3E20BF0808C",
+      "payload_relative_path": "datasets/NF_BoT_IoT/bagit/de2c6f75dd50d933_MOHANAD_A4706/data/NF-BoT-IoT.csv",
+      "payload_bytes": 49056932,
+      "payload_sha256": "0DCAEB12918DCCEE4127E537863366958A2FDC222FDA06E0B1B0458C31A429FF",
+      "bagit_sha1_entries_verified": 5,
+      "header": [
+        "IPV4_SRC_ADDR",
+        "L4_SRC_PORT",
+        "IPV4_DST_ADDR",
+        "L4_DST_PORT",
+        "PROTOCOL",
+        "L7_PROTO",
+        "IN_BYTES",
+        "OUT_BYTES",
+        "IN_PKTS",
+        "OUT_PKTS",
+        "TCP_FLAGS",
+        "FLOW_DURATION_MILLISECONDS",
+        "Label",
+        "Attack"
+      ],
+      "timestamp_columns": []
+    },
+    "v2_archive": {
+      "relative_path": "datasets/NF_BoT_IoT/source/UQ_ec73920_NF-BoT-IoT-v2.zip",
+      "bytes": 459343850,
+      "sha256": "8208D46A22363368CC118E6A19BF7DB235D22E6D48C38B337A86087802CB3342",
+      "payload_entry": "befb58edf3428167_MOHANAD_A4706/data/NF-BoT-IoT-v2.csv",
+      "payload_bytes": 6047295296,
+      "feature_dictionary_entry": "befb58edf3428167_MOHANAD_A4706/data/NetFlow_v2_Features.csv",
+      "feature_dictionary_bytes": 2115,
+      "header_audit": "43 extended NetFlow features followed by Label and Attack",
+      "timestamp_columns": []
+    },
+    "raw_file_sha256": "0DCAEB12918DCCEE4127E537863366958A2FDC222FDA06E0B1B0458C31A429FF",
+    "schema_audit": {
+      "v1_rows": 600100,
+      "v1_malformed_rows": 0,
+      "v1_unique_ip_addresses": 131,
+      "v1_unique_ip_port_endpoints": 77177,
+      "v1_unique_directed_endpoint_edges": 494968,
+      "v1_model_eligible_undirected_endpoint_edges": 493513,
+      "v1_directed_endpoint_label_conflicts": 0,
+      "v1_undirected_endpoint_label_conflicts": 953,
+      "v1_label_counts": {"0": 13859, "1": 586241},
+      "v1_attack_counts": {"Benign": 13859, "DDoS": 56844, "DoS": 56833, "Reconnaissance": 470655, "Theft": 1909},
+      "timestamp_available": false,
+      "labels_are_audit_only": true,
+      "profile_relative_path": "results/revision_2026/nf_bot_iot_profile.json",
+      "profile_sha256": "557CBEF026221650A08C4A18A851F92B9973EF31FAD3B264EE5D43457F698157"
+    },
+    "static_protocol_artifacts": {
+      "schema_version": "nf-bot-iot-static-unseen-ip-v1",
+      "manifest_relative_path": "results/revision_2026/nf_bot_iot_static_protocol/manifest.json",
+      "manifest_sha256": "CB9F85CF59DF2479023525E4EC79A38E7650B50AA45C1543054EB28BB6B6D111",
+      "graph_sha256": "C2D5B9C40B60007E82DD4DA16A58DFAA87E5246F35F4A284D71460BC09FEC149",
+      "seed_count": 10,
+      "seeds": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "self_check": "PASS",
+      "minimum_positive_edges": {"train": 258618, "validation": 114021, "test": 114142},
+      "remaining_gate": "Hard-negative artifacts, model adapter, paired runs, ranking metrics, and efficiency measurements are pending."
+    },
+    "policy": "Do not substitute Kaggle, GitHub, or other unofficial mirrors. Both official releases lack a timestamp column, so no temporal claim or row-order pseudo-time split is valid. Preserve Label and Attack for audit, stratification, and cross-attack reporting only; use static unseen-IP and attack-scenario protocols unless a separate timestamp-bearing source is obtained."
+  }
+}

@@ -1,5 +1,5 @@
 param(
-    [string]$Datasets = "Citeseer,DBLP,PubMed,amz_Photo,CoRA,Twitch_EN",
+    [string]$Datasets = "Citeseer,DBLP,PubMed,amazon_photo,coauthor_cs,CoRA,Twitch_EN",
     [int]$Runs = 10,
     [int]$Epochs = 401,
     [int]$Patience = 20,

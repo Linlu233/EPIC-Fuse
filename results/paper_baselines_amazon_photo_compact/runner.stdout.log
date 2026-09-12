@@ -1,0 +1,32 @@
+
+=== dataset=amazon_photo model=seal ===
+Skipping seed=2 (already saved)
+Skipping seed=3 (already saved)
+Skipping seed=4 (already saved)
+Skipping seed=5 (already saved)
+Skipping seed=6 (already saved)
+Skipping seed=7 (already saved)
+Skipping seed=8 (already saved)
+Skipping seed=9 (already saved)
+Skipping seed=10 (already saved)
+Skipping seed=11 (already saved)
+Saved summary to G:\myProject\ASLAM-3\results\paper_baselines_amazon_photo_compact\amazon_photo_baselines.json
+
+=== dataset=amazon_photo model=bsal ===
+Skipping seed=2 (already saved)
+Skipping seed=3 (already saved)
+Skipping seed=4 (already saved)
+Skipping seed=5 (already saved)
+Running seed=6
+seed=6 best_epoch=81 val_auc=0.9847 test_auc=0.9853 test_ap=0.9837
+Running seed=7
+seed=7 best_epoch=21 val_auc=0.9859 test_auc=0.9854 test_ap=0.9849
+Running seed=8
+seed=8 best_epoch=44 val_auc=0.9860 test_auc=0.9839 test_ap=0.9814
+Running seed=9
+seed=9 best_epoch=151 val_auc=0.9853 test_auc=0.9843 test_ap=0.9831
+Running seed=10
+seed=10 best_epoch=71 val_auc=0.9857 test_auc=0.9849 test_ap=0.9842
+Running seed=11
+seed=11 best_epoch=100 val_auc=0.9860 test_auc=0.9844 test_ap=0.9831
+Saved summary to G:\myProject\ASLAM-3\results\paper_baselines_amazon_photo_compact\amazon_photo_baselines.json

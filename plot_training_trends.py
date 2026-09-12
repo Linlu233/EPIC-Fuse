@@ -44,8 +44,9 @@ DISPLAY_LABELS = {
     "Citeseer": "Citeseer",
     "DBLP": "DBLP",
     "PubMed": "PubMed",
-    "amz_Photo": "Amazon Photo",
-    "CoRA": "Cora",
+    "coauthor_cs": "Coauthor CS",
+    "amz_Photo": "Coauthor CS",
+    "CoRA": "CoRA",
     "Twitch_EN": "Twitch-EN",
 }
 

@@ -12,13 +12,23 @@ BATCH_SIZE_MAP = {
     "Citeseer": 16384,
     "DBLP": 16384,
     "PubMed": 16384,
-    "amz_Photo": 16384,
+    "amazon_photo": 16384,
+    "coauthor_cs": 16384,
     "CoRA": 4096,
     "Twitch_EN": 8192,
 }
 
+DATASET_STATS = [
+    ("DBLP", "DBLP"),
+    ("PubMed", "PubMed"),
+    ("amazon_photo", "Amazon Photo"),
+    ("coauthor_cs", "Coauthor CS"),
+    ("CoRA", "Cora (local processed variant)"),
+    ("Twitch_EN", "Twitch-EN"),
+]
+
 FULL_MODEL_LABEL = "ASLAM-SSAF"
-FULL_MODEL_NAME = "ASLAM with Selective State-Space Attention Fusion"
+FULL_MODEL_NAME = "ASLAM with Selective State and Attention Fusion"
 
 REFERENCES = [
     {
@@ -97,14 +107,7 @@ def load_json(path: Path) -> dict:
 
 def collect_dataset_stats(root: Path) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
-    for dataset_key, display_name in [
-        ("Citeseer", "Citeseer"),
-        ("DBLP", "DBLP"),
-        ("PubMed", "PubMed"),
-        ("amz_Photo", "Amazon Photo"),
-        ("CoRA", "Cora"),
-        ("Twitch_EN", "Twitch-EN"),
-    ]:
+    for dataset_key, display_name in DATASET_STATS:
         data = load_data(dataset_key, root=str(root), normalize_features=False)
         rows.append(
             {
@@ -255,9 +258,9 @@ def write_bilingual_pack(output_dir: Path, dataset_rows: list[dict[str, object]]
         "",
         f"- Chinese / 中文：`{FULL_MODEL_LABEL}`，可译为“基于选择性状态空间注意力融合的 ASLAM 改进模型”。",
         f"- English / 英文：`{FULL_MODEL_NAME} ({FULL_MODEL_LABEL})`.",
-        "- Baseline path / baseline 路径：`G:\\myProject\\ASLAM-3\\ASLAM`",
-        "- Improved model path / 改进模型路径：`G:\\myProject\\ASLAM-3`",
-        "- Core implementation / 核心实现：`G:\\myProject\\ASLAM-3\\models\\aslam.py`",
+        "- Baseline path / baseline 路径：`ASLAM/`",
+        "- Improved model path / 改进模型路径：`.` (repository root)",
+        "- Core implementation / 核心实现：`models/aslam.py`",
         "",
         "## 2. Academic Compliance / 学术规范声明",
         "",

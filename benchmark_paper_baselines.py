@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -102,14 +103,49 @@ SOURCES = {
 }
 
 
-ROOT_COMPARE_PATTERNS = {
+ROOT_COMPARE_PATTERNS: dict[str, str | None] = {
     "Citeseer": "formal_citeseer_compare_runs10_epochs401_pat20_seed2_h64_b16384.json",
     "DBLP": "formal_dblp_compare_runs10_epochs401_pat20_seed2_h64_b16384.json",
     "PubMed": "formal_pubmed_compare_runs10_epochs401_pat20_seed2_h64_b16384.json",
-    "amz_Photo": "formal_amz_photo_compare_runs10_epochs401_pat20_seed2_h64_b16384.json",
+    "coauthor_cs": "revision_2026/canonical_results/formal_coauthor_cs_compare_runs10_epochs401_pat20_seed2_h64_b16384.json",
+    "amazon_photo": None,
     "CoRA": "formal_cora_compare_runs10_epochs401_pat20_seed2_h64_b4096.json",
     "Twitch_EN": "formal_twitch_en_compare_runs10_epochs401_pat20_seed2_h64_b8192.json",
 }
+
+ROOT_COMPARE_SOURCE_KEYS = {
+    "coauthor_cs": "coauthor_cs",
+}
+
+ROOT_COMPARE_METADATA = {
+    "coauthor_cs": {
+        "source_dataset_key": "amz_Photo",
+        "source_file": "formal_amz_photo_compare_runs10_epochs401_pat20_seed2_h64_b16384.json",
+        "identity_status": "legacy_result_relabelled_from_amz_Photo_to_coauthor_cs",
+    },
+    "amazon_photo": {
+        "source_dataset_key": "amazon_photo",
+        "source_file": None,
+        "identity_status": "no_formal_result_available",
+    },
+}
+
+DATASET_NAME_ALIASES = {
+    "amz_photo": "coauthor_cs",
+    "coauthor": "coauthor_cs",
+    "ms_academic_cs": "coauthor_cs",
+    "photo": "amazon_photo",
+}
+
+
+def canonical_dataset_name(name: str) -> str:
+    normalized = name.strip()
+    lowered = normalized.lower()
+    if lowered in DATASET_NAME_ALIASES:
+        return DATASET_NAME_ALIASES[lowered]
+    if lowered in {"amazon_photo", "coauthor_cs"}:
+        return lowered
+    return normalized
 
 
 @dataclass
@@ -124,7 +160,7 @@ def build_argparser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--datasets",
         type=str,
-        default="Citeseer,DBLP,PubMed,amz_Photo,CoRA,Twitch_EN",
+        default="Citeseer,DBLP,PubMed,amazon_photo,coauthor_cs,CoRA,Twitch_EN",
         help="Comma-separated dataset names.",
     )
     parser.add_argument(
@@ -158,6 +194,8 @@ def build_argparser() -> argparse.ArgumentParser:
     parser.add_argument("--bsal_batch_size", type=int, default=32, help="Mini-batch size for BSAL.")
     parser.add_argument("--bsal_semantic_dim", type=int, default=32, help="Semantic branch dimension for BSAL.")
     parser.add_argument("--knn_k", type=int, default=10, help="K for semantic kNN graph in BSAL.")
+    parser.add_argument("--subgraph_shard_size", type=int, default=4096, help="Number of subgraphs kept in one on-disk shard.")
+    parser.add_argument("--materialize_subgraph_batches", action="store_true", help="Keep compact subgraph batches in RAM across epochs.")
     parser.add_argument("--cache_dir", type=str, default="results/paper_baseline_cache", help="Cache directory.")
     parser.add_argument("--results_dir", type=str, default="results/paper_baselines", help="Results directory.")
     parser.add_argument("--summary_name", type=str, default="paper_baselines_summary.json", help="Summary JSON filename.")
@@ -390,24 +428,57 @@ def _extract_subgraph(
     return subset, sub_edge_index, src_local, dst_local
 
 
+def _build_adjacency_lists(edge_index: torch.Tensor, num_nodes: int) -> List[List[int]]:
+    adjacency = [[] for _ in range(num_nodes)]
+    for src, dst in zip(edge_index[0].tolist(), edge_index[1].tolist()):
+        adjacency[src].append(dst)
+    return adjacency
+
+
+def _extract_one_hop_subgraph(
+    adjacency: Sequence[Sequence[int]],
+    src: int,
+    dst: int,
+) -> Tuple[torch.Tensor, int, int, int]:
+    subset = sorted({src, dst, *adjacency[src], *adjacency[dst]})
+    local_index = {node: index for index, node in enumerate(subset)}
+    src_local = local_index[src]
+    dst_local = local_index[dst]
+    rows: List[int] = []
+    cols: List[int] = []
+    for node in subset:
+        node_local = local_index[node]
+        for neighbor in adjacency[node]:
+            neighbor_local = local_index.get(neighbor)
+            if neighbor_local is None:
+                continue
+            if (node == src and neighbor == dst) or (node == dst and neighbor == src):
+                continue
+            rows.append(node_local)
+            cols.append(neighbor_local)
+    edge_index = torch.tensor([rows, cols], dtype=torch.long)
+    return edge_index, src_local, dst_local, len(subset)
+
+
 def _drnl_node_labeling(edge_index: torch.Tensor, src: int, dst: int, num_nodes: int) -> torch.Tensor:
-    adjacency = torch.zeros((num_nodes, num_nodes), dtype=torch.bool)
-    adjacency[edge_index[0], edge_index[1]] = True
+    adjacency = [[] for _ in range(num_nodes)]
+    for node, neighbor in zip(edge_index[0].tolist(), edge_index[1].tolist()):
+        adjacency[node].append(neighbor)
 
     def bfs(start: int) -> torch.Tensor:
-        distance = torch.full((num_nodes,), fill_value=num_nodes, dtype=torch.long)
+        distance = [num_nodes] * num_nodes
         distance[start] = 0
         frontier = [start]
         while frontier:
             new_frontier = []
             for node in frontier:
-                neighbors = adjacency[node].nonzero(as_tuple=False).view(-1).tolist()
-                for nbr in neighbors:
-                    if distance[nbr] > distance[node] + 1:
-                        distance[nbr] = distance[node] + 1
+                next_distance = distance[node] + 1
+                for nbr in adjacency[node]:
+                    if distance[nbr] > next_distance:
+                        distance[nbr] = next_distance
                         new_frontier.append(nbr)
             frontier = new_frontier
-        return distance
+        return torch.tensor(distance, dtype=torch.long)
 
     dist_src = bfs(src)
     dist_dst = bfs(dst)
@@ -431,6 +502,258 @@ def _degree_labels(edge_index: torch.Tensor, num_nodes: int, max_degree: int) ->
 def _one_hot_feature(labels: torch.Tensor, num_classes: int) -> torch.Tensor:
     labels = labels.clamp(min=0, max=num_classes - 1)
     return F.one_hot(labels, num_classes=num_classes).to(torch.float32)
+
+
+def _subgraph_cache_dir(
+    args,
+    dataset_name: str,
+    run_seed: int,
+    split: str,
+    label_mode: str,
+    num_hops: int,
+    keep_ratio: float,
+) -> Path:
+    dataset_key = dataset_name.lower().replace("/", "_")
+    keep_tag = str(keep_ratio).replace(".", "p")
+    name = f"{dataset_key}_seed{run_seed}_{split}_{label_mode}_{num_hops}hop_keep{keep_tag}"
+    return Path(args.cache_dir) / "subgraph_shards_v4" / name
+
+
+class ShardedSubgraphStore:
+    version = 4
+
+    def __init__(
+        self,
+        base_data: Data,
+        split_bundle: SplitBundle,
+        split: str,
+        label_mode: str,
+        cache_dir: Path,
+        num_hops: int = 1,
+        keep_ratio: float = 1.0,
+        shard_size: int = 4096,
+        source_store: Optional["ShardedSubgraphStore"] = None,
+    ):
+        self.base_data = base_data
+        self.split_bundle = split_bundle
+        self.split = split
+        self.label_mode = label_mode
+        self.num_hops = num_hops
+        self.keep_ratio = keep_ratio
+        self.cache_dir = cache_dir
+        self.manifest_path = cache_dir / "manifest.json"
+        self.shard_size = shard_size
+        self.source_store = source_store
+        self.metadata = self._load_or_build()
+        self.shard_paths = [self.cache_dir / name for name in self.metadata["shards"]]
+        self.num_samples = int(self.metadata["num_samples"])
+        self.num_shards = len(self.shard_paths)
+        self.in_channels = int(self.metadata["in_channels"])
+        self.pool_k = int(self.metadata["pool_k"])
+
+    def __len__(self) -> int:
+        return self.num_samples
+
+    def _load_manifest(self) -> Optional[Dict[str, object]]:
+        if not self.manifest_path.exists():
+            return None
+        try:
+            payload = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+        if payload.get("version") != self.version or not payload.get("complete", False):
+            return None
+        shards = payload.get("shards", [])
+        if not shards or not all((self.cache_dir / name).exists() for name in shards):
+            return None
+        return payload
+
+    def _select_split(self) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        if self.split == "train":
+            split_data = self.split_bundle.train_data
+        elif self.split == "val":
+            split_data = self.split_bundle.val_data
+        else:
+            split_data = self.split_bundle.test_data
+        edge_label_index, edge_label = _limit_split(
+            split_data.edge_label_index,
+            split_data.edge_label,
+            self.keep_ratio,
+        )
+        return self.split_bundle.train_data.edge_index, edge_label_index, edge_label
+
+    def _write_manifest(self, payload: Dict[str, object]) -> None:
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        self.manifest_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+    def _graph_from_cached_structure(
+        self,
+        sub_edge_index: torch.Tensor,
+        labels: torch.Tensor,
+        y: torch.Tensor,
+        target_nodes: torch.Tensor,
+        num_nodes: int,
+    ) -> SubgraphData:
+        return SubgraphData(
+            edge_index=sub_edge_index.to(torch.int32),
+            z=labels.to(torch.uint8),
+            y=y,
+            target_nodes=target_nodes.to(torch.int32),
+            num_nodes=num_nodes,
+        )
+
+    def _build_graph(
+        self,
+        adjacency: Sequence[Sequence[int]],
+        src: int,
+        dst: int,
+        label: torch.Tensor,
+    ) -> SubgraphData:
+        if self.num_hops != 1:
+            raise ValueError("Sharded subgraph preprocessing currently supports one-hop subgraphs only")
+        sub_edge_index, src_local, dst_local, num_nodes = _extract_one_hop_subgraph(adjacency, src, dst)
+        if self.label_mode == "drnl":
+            labels = _drnl_node_labeling(sub_edge_index, src_local, dst_local, num_nodes).clamp(max=50)
+        elif self.label_mode == "de":
+            labels = _degree_labels(sub_edge_index, num_nodes, max_degree=32)
+        else:
+            raise ValueError(f"Unsupported label mode: {self.label_mode}")
+        return self._graph_from_cached_structure(
+            sub_edge_index,
+            labels,
+            label.view(1).to(torch.float32),
+            torch.tensor([src, dst], dtype=torch.long),
+            num_nodes,
+        )
+
+    def _derive_from_source(self) -> Dict[str, object]:
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        shard_names: List[str] = []
+        node_counts: List[int] = []
+        sample_count = 0
+        for shard_index in range(self.source_store.num_shards):
+            source_graphs = self.source_store.load_shard(shard_index)
+            graphs = []
+            for source_graph in source_graphs:
+                labels = _degree_labels(source_graph.edge_index.to(torch.long), source_graph.num_nodes, max_degree=32)
+                graphs.append(
+                    self._graph_from_cached_structure(
+                        source_graph.edge_index,
+                        labels,
+                        source_graph.y,
+                        source_graph.target_nodes,
+                        int(source_graph.num_nodes),
+                    )
+                )
+                node_counts.append(int(source_graph.num_nodes))
+            name = f"shard_{shard_index:05d}.pt"
+            torch.save(graphs, self.cache_dir / name)
+            shard_names.append(name)
+            sample_count += len(graphs)
+        pool_k = max(10, sorted(node_counts)[math.ceil(0.6 * len(node_counts)) - 1])
+        payload = {
+            "version": self.version,
+            "complete": True,
+            "shards": shard_names,
+            "num_samples": sample_count,
+            "in_channels": 33,
+            "pool_k": pool_k,
+            "label_mode": self.label_mode,
+        }
+        self._write_manifest(payload)
+        return payload
+
+    def _build(self) -> Dict[str, object]:
+        if self.source_store is not None:
+            return self._derive_from_source()
+        message_edge_index, edge_label_index, edge_label = self._select_split()
+        adjacency = _build_adjacency_lists(message_edge_index, self.base_data.num_nodes)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        shard_names: List[str] = []
+        node_counts: List[int] = []
+        start_index = 0
+        partial = None
+        if self.manifest_path.exists():
+            try:
+                partial = json.loads(self.manifest_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                partial = None
+        if partial and partial.get("version") == self.version and not partial.get("complete", False):
+            shard_names = list(partial.get("shards", []))
+            node_counts = [int(value) for value in partial.get("node_counts", [])]
+            start_index = int(partial.get("num_samples", 0))
+            if not all((self.cache_dir / name).exists() for name in shard_names):
+                shard_names, node_counts, start_index = [], [], 0
+        graphs: List[SubgraphData] = []
+        for idx in range(start_index, edge_label.numel()):
+            src = int(edge_label_index[0, idx])
+            dst = int(edge_label_index[1, idx])
+            graphs.append(self._build_graph(adjacency, src, dst, edge_label[idx]))
+            node_counts.append(graphs[-1].num_nodes)
+            if len(graphs) >= self.shard_size:
+                name = f"shard_{len(shard_names):05d}.pt"
+                torch.save(graphs, self.cache_dir / name)
+                shard_names.append(name)
+                start_index += len(graphs)
+                graphs = []
+                self._write_manifest({
+                    "version": self.version,
+                    "complete": False,
+                    "shards": shard_names,
+                    "num_samples": start_index,
+                    "node_counts": node_counts,
+                    "label_mode": self.label_mode,
+                })
+        if graphs:
+            name = f"shard_{len(shard_names):05d}.pt"
+            torch.save(graphs, self.cache_dir / name)
+            shard_names.append(name)
+        pool_k = max(10, sorted(node_counts)[math.ceil(0.6 * len(node_counts)) - 1])
+        payload = {
+            "version": self.version,
+            "complete": True,
+            "shards": shard_names,
+            "num_samples": len(edge_label),
+            "in_channels": 51 if self.label_mode == "drnl" else 33,
+            "pool_k": pool_k,
+            "label_mode": self.label_mode,
+        }
+        self._write_manifest(payload)
+        return payload
+
+    def _load_or_build(self) -> Dict[str, object]:
+        cached = self._load_manifest()
+        if cached is not None:
+            return cached
+        return self._build()
+
+    def load_shard(self, shard_index: int) -> List[SubgraphData]:
+        return load_torch_cache(self.shard_paths[shard_index])
+
+    def iter_batches(self, batch_size: int, shuffle: bool, seed: int = 0) -> Iterator[Batch]:
+        shard_order = list(range(self.num_shards))
+        if shuffle:
+            random.Random(seed).shuffle(shard_order)
+        for shard_index in shard_order:
+            graphs = self.load_shard(shard_index)
+            indices = list(range(len(graphs)))
+            if shuffle:
+                random.Random(seed + shard_index + 1).shuffle(indices)
+            for start in range(0, len(indices), batch_size):
+                batch_ids = indices[start : start + batch_size]
+                yield Batch.from_data_list([graphs[idx] for idx in batch_ids])
+            del graphs
+
+    def materialize_batches(self, batch_size: int) -> List[Batch]:
+        batches: List[Batch] = []
+        for shard_index in range(self.num_shards):
+            graphs = self.load_shard(shard_index)
+            batches.extend(
+                Batch.from_data_list(graphs[start : start + batch_size])
+                for start in range(0, len(graphs), batch_size)
+            )
+            del graphs
+        return batches
 
 
 class LabeledSubgraphDataset(InMemoryDataset):
@@ -522,19 +845,25 @@ class LabeledSubgraphDataset(InMemoryDataset):
 class DGCNN(nn.Module):
     def __init__(
         self,
-        train_dataset: Sequence[Data],
+        train_dataset: Optional[Sequence[Data]],
         in_channels: int,
         hidden_channels: int,
         out_channels: int,
         num_layers: int,
         k: float = 0.6,
+        pool_k: Optional[int] = None,
     ):
         super().__init__()
-        if k < 1:
+        if pool_k is not None:
+            k = pool_k
+        elif k < 1:
+            if train_dataset is None:
+                raise ValueError("train_dataset is required when pool_k is not provided")
             num_nodes = sorted([data.num_nodes for data in train_dataset])
             k = num_nodes[int(math.ceil(k * len(num_nodes))) - 1]
             k = max(10, k)
         self.k = int(k)
+        self.in_channels = in_channels
         self.convs = ModuleList()
         self.convs.append(GCNConv(in_channels, hidden_channels))
         for _ in range(num_layers - 1):
@@ -552,7 +881,10 @@ class DGCNN(nn.Module):
         self.lin1 = Linear(dense_dim, out_channels)
 
     def forward(self, data: Batch) -> torch.Tensor:
-        x, edge_index, batch = data.x, data.edge_index, data.batch
+        edge_index, batch = data.edge_index.to(torch.long), data.batch
+        x = data.x
+        if x is None:
+            x = F.one_hot(data.z.to(torch.long), num_classes=self.in_channels).to(torch.float32)
         xs = [x]
         for conv in self.convs:
             xs.append(torch.tanh(conv(xs[-1], edge_index)))
@@ -569,26 +901,28 @@ class DGCNN(nn.Module):
 class BSALStyleModel(nn.Module):
     def __init__(
         self,
-        train_dataset_drnl: Sequence[Data],
-        train_dataset_de: Sequence[Data],
+        train_dataset_drnl: ShardedSubgraphStore,
+        train_dataset_de: ShardedSubgraphStore,
         semantic_dim: int,
         hidden_channels: int,
         num_layers: int,
     ):
         super().__init__()
         self.dgcnn_drnl = DGCNN(
-            train_dataset_drnl,
-            in_channels=train_dataset_drnl[0].num_features,
+            None,
+            in_channels=train_dataset_drnl.in_channels,
             hidden_channels=hidden_channels,
             out_channels=16,
             num_layers=num_layers,
+            pool_k=train_dataset_drnl.pool_k,
         )
         self.dgcnn_de = DGCNN(
-            train_dataset_de,
-            in_channels=train_dataset_de[0].num_features,
+            None,
+            in_channels=train_dataset_de.in_channels,
             hidden_channels=hidden_channels,
             out_channels=16,
             num_layers=num_layers,
+            pool_k=train_dataset_de.pool_k,
         )
         self.semantic_proj = nn.Identity() if semantic_dim == 32 else Linear(semantic_dim, 32)
         self.lin1 = Linear(32, 1)
@@ -603,7 +937,7 @@ class BSALStyleModel(nn.Module):
         structure_2 = self.dgcnn_de(data_de)
         structure = torch.cat([structure_1, structure_2], dim=-1)
 
-        semantic = semantic_graph.x[data_drnl.target_nodes]
+        semantic = semantic_graph.x[data_drnl.target_nodes.to(torch.long)]
         semantic = semantic.view(-1, 2, semantic.size(-1)).sum(dim=1)
         semantic = self.semantic_proj(semantic)
 
@@ -781,6 +1115,67 @@ def paired_batch_iterator(
         yield batch_a, batch_b
 
 
+def paired_sharded_batch_iterator(
+    store_a: ShardedSubgraphStore,
+    store_b: ShardedSubgraphStore,
+    batch_size: int,
+    shuffle: bool,
+    seed: int = 0,
+) -> Iterator[Tuple[Batch, Batch]]:
+    if store_a.num_shards != store_b.num_shards or store_a.num_samples != store_b.num_samples:
+        raise ValueError("Paired sharded stores must contain the same samples")
+    shard_order = list(range(store_a.num_shards))
+    if shuffle:
+        random.Random(seed).shuffle(shard_order)
+    for shard_index in shard_order:
+        graphs_a = store_a.load_shard(shard_index)
+        graphs_b = store_b.load_shard(shard_index)
+        if len(graphs_a) != len(graphs_b):
+            raise ValueError("Paired shards must contain the same number of samples")
+        indices = list(range(len(graphs_a)))
+        if shuffle:
+            random.Random(seed + shard_index + 1).shuffle(indices)
+        for start in range(0, len(indices), batch_size):
+            batch_ids = indices[start : start + batch_size]
+            yield (
+                Batch.from_data_list([graphs_a[idx] for idx in batch_ids]),
+                Batch.from_data_list([graphs_b[idx] for idx in batch_ids]),
+            )
+        del graphs_a, graphs_b
+
+
+def iter_materialized_batches(batches: Sequence[Batch], shuffle: bool, seed: int = 0) -> Iterator[Batch]:
+    indices = list(range(len(batches)))
+    if shuffle:
+        random.Random(seed).shuffle(indices)
+    for index in indices:
+        yield batches[index]
+
+
+def materialize_paired_batches(
+    store_a: ShardedSubgraphStore,
+    store_b: ShardedSubgraphStore,
+    batch_size: int,
+) -> List[Tuple[Batch, Batch]]:
+    if store_a.num_shards != store_b.num_shards or store_a.num_samples != store_b.num_samples:
+        raise ValueError("Paired sharded stores must contain the same samples")
+    batches: List[Tuple[Batch, Batch]] = []
+    for shard_index in range(store_a.num_shards):
+        graphs_a = store_a.load_shard(shard_index)
+        graphs_b = store_b.load_shard(shard_index)
+        if len(graphs_a) != len(graphs_b):
+            raise ValueError("Paired shards must contain the same number of samples")
+        for start in range(0, len(graphs_a), batch_size):
+            batches.append(
+                (
+                    Batch.from_data_list(graphs_a[start : start + batch_size]),
+                    Batch.from_data_list(graphs_b[start : start + batch_size]),
+                )
+            )
+        del graphs_a, graphs_b
+    return batches
+
+
 @torch.no_grad()
 def evaluate_fullbatch_model(
     model: DotProductGNN,
@@ -810,11 +1205,16 @@ def evaluate_autoencoder_model(
 
 
 @torch.no_grad()
-def evaluate_subgraph_model(loader: DataLoader, model: DGCNN, device: torch.device) -> Dict[str, float]:
+def evaluate_subgraph_model(
+    store: ShardedSubgraphStore,
+    model: DGCNN,
+    device: torch.device,
+    batch_size: int,
+) -> Dict[str, float]:
     model.eval()
     y_true = []
     y_score = []
-    for batch in loader:
+    for batch in store.iter_batches(batch_size=batch_size, shuffle=False):
         batch = batch.to(device)
         logits = model(batch).view(-1).cpu()
         y_score.append(logits)
@@ -823,9 +1223,27 @@ def evaluate_subgraph_model(loader: DataLoader, model: DGCNN, device: torch.devi
 
 
 @torch.no_grad()
+def evaluate_materialized_subgraph_model(
+    batches: Sequence[Batch],
+    model: DGCNN,
+    device: torch.device,
+) -> Dict[str, float]:
+    model.eval()
+    y_true = []
+    y_score = []
+    for batch in batches:
+        batch = batch.to(device)
+        logits = model(batch).view(-1).cpu()
+        y_score.append(logits)
+        y_true.append(batch.y.view(-1).cpu())
+        batch.cpu()
+    return extract_edge_metrics(torch.cat(y_score, dim=0), torch.cat(y_true, dim=0))
+
+
+@torch.no_grad()
 def evaluate_bsal_model(
-    dataset_drnl: Sequence[Data],
-    dataset_de: Sequence[Data],
+    store_drnl: ShardedSubgraphStore,
+    store_de: ShardedSubgraphStore,
     model: BSALStyleModel,
     semantic_graph: Data,
     batch_size: int,
@@ -834,12 +1252,33 @@ def evaluate_bsal_model(
     model.eval()
     y_true = []
     y_score = []
-    for batch_drnl, batch_de in paired_batch_iterator(dataset_drnl, dataset_de, batch_size, shuffle=False):
+    for batch_drnl, batch_de in paired_sharded_batch_iterator(store_drnl, store_de, batch_size, shuffle=False):
         batch_drnl = batch_drnl.to(device)
         batch_de = batch_de.to(device)
         _, _, logits = model(batch_drnl, batch_de, semantic_graph)
         y_score.append(logits.view(-1).cpu())
         y_true.append(batch_drnl.y.view(-1).cpu())
+    return extract_edge_metrics(torch.cat(y_score, dim=0), torch.cat(y_true, dim=0))
+
+
+@torch.no_grad()
+def evaluate_materialized_bsal_model(
+    batches: Sequence[Tuple[Batch, Batch]],
+    model: BSALStyleModel,
+    semantic_graph: Data,
+    device: torch.device,
+) -> Dict[str, float]:
+    model.eval()
+    y_true = []
+    y_score = []
+    for batch_drnl, batch_de in batches:
+        batch_drnl = batch_drnl.to(device)
+        batch_de = batch_de.to(device)
+        _, _, logits = model(batch_drnl, batch_de, semantic_graph)
+        y_score.append(logits.view(-1).cpu())
+        y_true.append(batch_drnl.y.view(-1).cpu())
+        batch_drnl.cpu()
+        batch_de.cpu()
     return extract_edge_metrics(torch.cat(y_score, dim=0), torch.cat(y_true, dim=0))
 
 
@@ -1042,43 +1481,43 @@ def run_seal_baseline(
     run_seed: int,
     device: torch.device,
 ) -> Dict[str, object]:
-    subgraph_cache: Dict[Tuple[str, int, int], Tuple[torch.Tensor, int, int, int]] = {}
-    train_dataset = LabeledSubgraphDataset(
+    train_dataset = ShardedSubgraphStore(
         data,
         split_bundle,
         split="train",
         label_mode="drnl",
-        subgraph_cache=subgraph_cache,
-        cache_path=build_subgraph_dataset_cache_path(args, dataset_name, run_seed, "train", "drnl", 1, 1.0),
+        cache_dir=_subgraph_cache_dir(args, dataset_name, run_seed, "train", "drnl", 1, 1.0),
+        shard_size=args.subgraph_shard_size,
     )
-    val_dataset = LabeledSubgraphDataset(
+    val_dataset = ShardedSubgraphStore(
         data,
         split_bundle,
         split="val",
         label_mode="drnl",
-        subgraph_cache=subgraph_cache,
-        cache_path=build_subgraph_dataset_cache_path(args, dataset_name, run_seed, "val", "drnl", 1, 1.0),
+        cache_dir=_subgraph_cache_dir(args, dataset_name, run_seed, "val", "drnl", 1, 1.0),
+        shard_size=args.subgraph_shard_size,
     )
-    test_dataset = LabeledSubgraphDataset(
+    test_dataset = ShardedSubgraphStore(
         data,
         split_bundle,
         split="test",
         label_mode="drnl",
-        subgraph_cache=subgraph_cache,
-        cache_path=build_subgraph_dataset_cache_path(args, dataset_name, run_seed, "test", "drnl", 1, 1.0),
+        cache_dir=_subgraph_cache_dir(args, dataset_name, run_seed, "test", "drnl", 1, 1.0),
+        shard_size=args.subgraph_shard_size,
     )
     model = DGCNN(
-        train_dataset=train_dataset,
-        in_channels=train_dataset[0].num_features,
+        train_dataset=None,
+        in_channels=train_dataset.in_channels,
         hidden_channels=args.seal_hidden_channels,
         out_channels=1,
         num_layers=args.seal_num_layers,
+        pool_k=train_dataset.pool_k,
     ).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.wd)
     criterion = BCEWithLogitsLoss()
-    train_loader = DataLoader(train_dataset, batch_size=args.seal_batch_size, shuffle=True)
-    val_loader = DataLoader(val_dataset, batch_size=args.seal_batch_size, shuffle=False)
-    test_loader = DataLoader(test_dataset, batch_size=args.seal_batch_size, shuffle=False)
+    materialized_train = train_dataset.materialize_batches(args.seal_batch_size) if args.materialize_subgraph_batches else None
+    materialized_val = val_dataset.materialize_batches(args.seal_batch_size) if args.materialize_subgraph_batches else None
+    materialized_test = test_dataset.materialize_batches(args.seal_batch_size) if args.materialize_subgraph_batches else None
 
     best_epoch = 0
     best_val = {"AUC": 0.0, "AP": 0.0}
@@ -1086,7 +1525,12 @@ def run_seal_baseline(
     patience = 0
     for epoch in range(1, args.epochs + 1):
         model.train()
-        for batch in train_loader:
+        train_batches = (
+            iter_materialized_batches(materialized_train, shuffle=True, seed=run_seed + epoch)
+            if materialized_train is not None
+            else train_dataset.iter_batches(args.seal_batch_size, shuffle=True, seed=run_seed + epoch)
+        )
+        for batch in train_batches:
             batch = batch.to(device)
             optimizer.zero_grad()
             logits = model(batch).view(-1)
@@ -1094,10 +1538,18 @@ def run_seal_baseline(
             loss.backward()
             optimizer.step()
 
-        val_metric = evaluate_subgraph_model(val_loader, model, device)
+        val_metric = (
+            evaluate_materialized_subgraph_model(materialized_val, model, device)
+            if materialized_val is not None
+            else evaluate_subgraph_model(val_dataset, model, device, args.seal_batch_size)
+        )
         if val_metric["AUC"] > best_val["AUC"]:
             best_val = val_metric
-            best_test = evaluate_subgraph_model(test_loader, model, device)
+            best_test = (
+                evaluate_materialized_subgraph_model(materialized_test, model, device)
+                if materialized_test is not None
+                else evaluate_subgraph_model(test_dataset, model, device, args.seal_batch_size)
+            )
             best_epoch = epoch
             patience = 0
         else:
@@ -1122,54 +1574,56 @@ def run_bsal_baseline(
     device: torch.device,
 ) -> Dict[str, object]:
     semantic_graph = get_bsal_semantic_graph(args, dataset_name, run_seed, data, device).to(device)
-    subgraph_cache: Dict[Tuple[str, int, int], Tuple[torch.Tensor, int, int, int]] = {}
-    train_drnl = LabeledSubgraphDataset(
+    train_drnl = ShardedSubgraphStore(
         data,
         split_bundle,
         split="train",
         label_mode="drnl",
-        subgraph_cache=subgraph_cache,
-        cache_path=build_subgraph_dataset_cache_path(args, dataset_name, run_seed, "train", "drnl", 1, 1.0),
+        cache_dir=_subgraph_cache_dir(args, dataset_name, run_seed, "train", "drnl", 1, 1.0),
+        shard_size=args.subgraph_shard_size,
     )
-    val_drnl = LabeledSubgraphDataset(
+    val_drnl = ShardedSubgraphStore(
         data,
         split_bundle,
         split="val",
         label_mode="drnl",
-        subgraph_cache=subgraph_cache,
-        cache_path=build_subgraph_dataset_cache_path(args, dataset_name, run_seed, "val", "drnl", 1, 1.0),
+        cache_dir=_subgraph_cache_dir(args, dataset_name, run_seed, "val", "drnl", 1, 1.0),
+        shard_size=args.subgraph_shard_size,
     )
-    test_drnl = LabeledSubgraphDataset(
+    test_drnl = ShardedSubgraphStore(
         data,
         split_bundle,
         split="test",
         label_mode="drnl",
-        subgraph_cache=subgraph_cache,
-        cache_path=build_subgraph_dataset_cache_path(args, dataset_name, run_seed, "test", "drnl", 1, 1.0),
+        cache_dir=_subgraph_cache_dir(args, dataset_name, run_seed, "test", "drnl", 1, 1.0),
+        shard_size=args.subgraph_shard_size,
     )
-    train_de = LabeledSubgraphDataset(
+    train_de = ShardedSubgraphStore(
         data,
         split_bundle,
         split="train",
         label_mode="de",
-        subgraph_cache=subgraph_cache,
-        cache_path=build_subgraph_dataset_cache_path(args, dataset_name, run_seed, "train", "de", 1, 1.0),
+        cache_dir=_subgraph_cache_dir(args, dataset_name, run_seed, "train", "de", 1, 1.0),
+        shard_size=args.subgraph_shard_size,
+        source_store=train_drnl,
     )
-    val_de = LabeledSubgraphDataset(
+    val_de = ShardedSubgraphStore(
         data,
         split_bundle,
         split="val",
         label_mode="de",
-        subgraph_cache=subgraph_cache,
-        cache_path=build_subgraph_dataset_cache_path(args, dataset_name, run_seed, "val", "de", 1, 1.0),
+        cache_dir=_subgraph_cache_dir(args, dataset_name, run_seed, "val", "de", 1, 1.0),
+        shard_size=args.subgraph_shard_size,
+        source_store=val_drnl,
     )
-    test_de = LabeledSubgraphDataset(
+    test_de = ShardedSubgraphStore(
         data,
         split_bundle,
         split="test",
         label_mode="de",
-        subgraph_cache=subgraph_cache,
-        cache_path=build_subgraph_dataset_cache_path(args, dataset_name, run_seed, "test", "de", 1, 1.0),
+        cache_dir=_subgraph_cache_dir(args, dataset_name, run_seed, "test", "de", 1, 1.0),
+        shard_size=args.subgraph_shard_size,
+        source_store=test_drnl,
     )
 
     model = BSALStyleModel(
@@ -1181,6 +1635,9 @@ def run_bsal_baseline(
     ).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.wd)
     criterion = BCEWithLogitsLoss()
+    materialized_train = materialize_paired_batches(train_drnl, train_de, args.bsal_batch_size) if args.materialize_subgraph_batches else None
+    materialized_val = materialize_paired_batches(val_drnl, val_de, args.bsal_batch_size) if args.materialize_subgraph_batches else None
+    materialized_test = materialize_paired_batches(test_drnl, test_de, args.bsal_batch_size) if args.materialize_subgraph_batches else None
 
     best_epoch = 0
     best_val = {"AUC": 0.0, "AP": 0.0}
@@ -1188,7 +1645,12 @@ def run_bsal_baseline(
     patience = 0
     for epoch in range(1, args.epochs + 1):
         model.train()
-        for batch_drnl, batch_de in paired_batch_iterator(train_drnl, train_de, args.bsal_batch_size, shuffle=True):
+        train_batches = (
+            ((materialized_train[index][0], materialized_train[index][1]) for index in random.Random(run_seed + epoch).sample(range(len(materialized_train)), len(materialized_train)))
+            if materialized_train is not None
+            else paired_sharded_batch_iterator(train_drnl, train_de, args.bsal_batch_size, shuffle=True, seed=run_seed + epoch)
+        )
+        for batch_drnl, batch_de in train_batches:
             batch_drnl = batch_drnl.to(device)
             batch_de = batch_de.to(device)
             optimizer.zero_grad()
@@ -1202,10 +1664,18 @@ def run_bsal_baseline(
             loss.backward()
             optimizer.step()
 
-        val_metric = evaluate_bsal_model(val_drnl, val_de, model, semantic_graph, args.bsal_batch_size, device)
+        val_metric = (
+            evaluate_materialized_bsal_model(materialized_val, model, semantic_graph, device)
+            if materialized_val is not None
+            else evaluate_bsal_model(val_drnl, val_de, model, semantic_graph, args.bsal_batch_size, device)
+        )
         if val_metric["AUC"] > best_val["AUC"]:
             best_val = val_metric
-            best_test = evaluate_bsal_model(test_drnl, test_de, model, semantic_graph, args.bsal_batch_size, device)
+            best_test = (
+                evaluate_materialized_bsal_model(materialized_test, model, semantic_graph, device)
+                if materialized_test is not None
+                else evaluate_bsal_model(test_drnl, test_de, model, semantic_graph, args.bsal_batch_size, device)
+            )
             best_epoch = epoch
             patience = 0
         else:
@@ -1228,6 +1698,7 @@ def run_single_model_on_dataset(
     run_seed: int,
     device: torch.device,
 ) -> Dict[str, object]:
+    dataset_name = canonical_dataset_name(dataset_name)
     seed_everything(run_seed)
     data = load_data(dataset_name, root=args.root, normalize_features=args.normalize_features)
     split_bundle = create_link_splits(
@@ -1281,11 +1752,14 @@ def summarize_runs(runs: List[Dict[str, object]]) -> Dict[str, object]:
 def load_root_formal_results(results_root: Path) -> Dict[str, Dict[str, object]]:
     aggregated: Dict[str, Dict[str, object]] = {}
     for dataset_name, filename in ROOT_COMPARE_PATTERNS.items():
+        if filename is None:
+            continue
         path = results_root / filename
         if not path.exists():
             continue
         payload = json.loads(path.read_text(encoding="utf-8"))
-        dataset_payload = payload.get("datasets", {}).get(dataset_name, {})
+        source_key = ROOT_COMPARE_SOURCE_KEYS.get(dataset_name, dataset_name)
+        dataset_payload = payload.get("datasets", {}).get(source_key, {})
         if not dataset_payload:
             continue
         slim_payload = {}
@@ -1310,7 +1784,7 @@ def main() -> None:
     parser = build_argparser()
     args = parser.parse_args()
     device = resolve_device(args.device)
-    datasets = [item.strip() for item in args.datasets.split(",") if item.strip()]
+    datasets = [canonical_dataset_name(item) for item in args.datasets.split(",") if item.strip()]
     models = [item.strip().lower() for item in args.models.split(",") if item.strip()]
     output_path = Path(args.results_dir) / args.summary_name
 
@@ -1321,6 +1795,7 @@ def main() -> None:
     results["args"] = vars(args)
     results["device"] = str(device)
     results["sources"] = SOURCES
+    results["dataset_provenance"] = ROOT_COMPARE_METADATA
     results.setdefault("datasets", {})
     results["root_formal_models"] = load_root_formal_results(Path("results"))
     start = time.time()

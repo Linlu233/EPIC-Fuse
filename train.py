@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import time
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
@@ -69,6 +70,31 @@ def normalize_heuristics(
     normalized = [((train_heuristics - mean) / std)]
     normalized.extend((tensor - mean) / std for tensor in others)
     return tuple(normalized)
+
+
+def tensor_fingerprint(*tensors: torch.Tensor) -> str:
+    digest = hashlib.sha256()
+    for tensor in tensors:
+        array = tensor.detach().cpu().contiguous().numpy()
+        digest.update(str(array.dtype).encode("utf-8"))
+        digest.update(np.asarray(array.shape, dtype=np.int64).tobytes())
+        digest.update(array.tobytes())
+    return digest.hexdigest().upper()
+
+
+def file_fingerprint(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest().upper()
+
+
+def checkpoint_path(checkpoint_root: str, dataset_name: str, model_name: str, seed: int) -> Path:
+    dataset_slug = "".join(
+        character.lower() if character.isalnum() else "_" for character in dataset_name
+    ).strip("_")
+    return Path(checkpoint_root) / dataset_slug / model_name / f"seed_{seed}.pt"
 
 
 def instantiate_model(args, model_name: str, in_channels: int, heuristic_dim: int) -> nn.Module:
@@ -153,6 +179,7 @@ def evaluate(
 
 
 def run_single_dataset(args, dataset_name: str, model_name: str, run_seed: int, device: torch.device) -> Dict:
+    seed_everything(run_seed)
     data = load_data(
         dataset_name=dataset_name,
         root=args.root,
@@ -165,11 +192,20 @@ def run_single_dataset(args, dataset_name: str, model_name: str, run_seed: int, 
         neg_sampling_ratio=args.neg_sampling_ratio,
         seed=run_seed,
     )
+    split_hashes = {
+        "train": tensor_fingerprint(
+            splits.train_data.edge_label_index, splits.train_data.edge_label
+        ),
+        "val": tensor_fingerprint(splits.val_data.edge_label_index, splits.val_data.edge_label),
+        "test": tensor_fingerprint(splits.test_data.edge_label_index, splits.test_data.edge_label),
+    }
 
     neighbor_sets = build_neighbor_sets(splits.train_data.edge_index, num_nodes=data.num_nodes)
     train_heuristics = compute_edge_heuristics(neighbor_sets, splits.train_data.edge_label_index)
     val_heuristics = compute_edge_heuristics(neighbor_sets, splits.val_data.edge_label_index)
     test_heuristics = compute_edge_heuristics(neighbor_sets, splits.test_data.edge_label_index)
+    heuristic_mean = train_heuristics.mean(dim=0, keepdim=True)
+    heuristic_std = train_heuristics.std(dim=0, keepdim=True).clamp_min_(1e-6)
     train_heuristics, val_heuristics, test_heuristics = normalize_heuristics(
         train_heuristics, val_heuristics, test_heuristics
     )
@@ -198,8 +234,13 @@ def run_single_dataset(args, dataset_name: str, model_name: str, run_seed: int, 
     best_val = {"AUC": 0.0, "AP": 0.0}
     best_test = {"AUC": 0.0, "AP": 0.0}
     best_epoch = 0
+    best_state_dict = None
     patience = 0
     history = []
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+        torch.cuda.synchronize(device)
+    train_started = time.perf_counter()
 
     for epoch in range(1, args.epochs + 1):
         train_loss = train_epoch(
@@ -235,6 +276,10 @@ def run_single_dataset(args, dataset_name: str, model_name: str, run_seed: int, 
                 batch_size=args.batch_size,
             )
             best_epoch = epoch
+            if args.save_best_checkpoints:
+                best_state_dict = {
+                    name: value.detach().cpu().clone() for name, value in model.state_dict().items()
+                }
             patience = 0
         else:
             patience += 1
@@ -247,9 +292,55 @@ def run_single_dataset(args, dataset_name: str, model_name: str, run_seed: int, 
         if patience >= args.patience:
             break
 
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+    train_seconds = time.perf_counter() - train_started
+    peak_memory_bytes = (
+        int(torch.cuda.max_memory_allocated(device)) if device.type == "cuda" else None
+    )
+    saved_checkpoint = None
+    if args.save_best_checkpoints:
+        if best_state_dict is None:
+            raise RuntimeError("No validation-selected state was available for checkpointing.")
+        output_checkpoint = checkpoint_path(
+            args.checkpoint_dir, dataset_name, model_name, run_seed
+        )
+        output_checkpoint.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(
+            {
+                "checkpoint_version": 1,
+                "dataset": dataset_name,
+                "model": model_name,
+                "seed": run_seed,
+                "core_model_sha256": file_fingerprint(
+                    Path(__file__).resolve().parent / "models" / "aslam.py"
+                ),
+                "best_epoch": best_epoch,
+                "model_state_dict": best_state_dict,
+                "model_args": {
+                    "hidden_channels": args.hidden_channels,
+                    "num_layers": args.num_layers,
+                    "dropout": args.dropout,
+                    "in_channels": int(data.num_features),
+                    "heuristic_dim": int(train_heuristics.size(1)),
+                },
+                "training_args": vars(args),
+                "split_hashes": split_hashes,
+                "heuristic_normalization": {
+                    "mean": heuristic_mean,
+                    "std": heuristic_std,
+                },
+                "validation_metrics": best_val,
+                "test_metrics": best_test,
+            },
+            output_checkpoint,
+        )
+        saved_checkpoint = str(output_checkpoint)
+
     return {
         "dataset": dataset_name,
         "model": model_name,
+        "seed": run_seed,
         "best_epoch": best_epoch,
         "val": best_val,
         "test": best_test,
@@ -258,6 +349,13 @@ def run_single_dataset(args, dataset_name: str, model_name: str, run_seed: int, 
             "num_nodes": int(data.num_nodes),
             "num_edges": int(data.edge_index.size(1) // 2),
             "num_features": int(data.num_features),
+        },
+        "split_hashes": split_hashes,
+        "checkpoint": saved_checkpoint,
+        "efficiency": {
+            "parameters": int(sum(parameter.numel() for parameter in model.parameters())),
+            "train_seconds": train_seconds,
+            "peak_memory_bytes": peak_memory_bytes,
         },
     }
 

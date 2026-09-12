@@ -1,0 +1,10 @@
+# Pin versions for the target CPU/CUDA environment before publication.
+# Core packages observed in this project:
+numpy
+scipy
+scikit-learn
+matplotlib
+networkx
+torch
+torch-geometric
+pandas

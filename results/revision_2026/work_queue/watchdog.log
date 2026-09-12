@@ -1,0 +1,6 @@
+2026-08-18T12:28:11.277657+00:00 launched worker pid=131532 restart=0
+2026-08-18T12:35:11.498306+00:00 worker exited pid=131532 rc=1 queue_state=blocked
+2026-08-18T12:36:01.053831+00:00 launched worker pid=126420 restart=0
+2026-08-18T13:06:32.059964+00:00 worker exited pid=126420 rc=1 queue_state=blocked
+2026-08-18T13:38:07.459351+00:00 launched worker pid=127460 restart=0
+2026-08-18T16:57:12.371578+00:00 worker exited pid=127460 rc=0 queue_state=completed

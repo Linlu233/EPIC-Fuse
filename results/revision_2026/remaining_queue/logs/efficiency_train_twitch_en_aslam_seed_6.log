@@ -1,0 +1,585 @@
+
+=== attempt 1 started 2026-08-24T14:43:06.265083+00:00 ===
+["C:\\Users\\linlu\\miniconda3\\envs\\ASLAM_THC\\python.exe", "G:\\myProject\\ASLAM-3\\train.py", "--datasets", "Twitch_EN", "--model", "aslam", "--runs", "1", "--epochs", "401", "--patience", "20", "--seed", "6", "--hidden_channels", "64", "--num_layers", "3", "--batch_size", "8192", "--device", "cuda:0", "--results_dir", "G:\\myProject\\ASLAM-3\\results\\revision_2026\\efficiency_training\\twitch_en\\aslam", "--summary_name", "seed_6.json"]
+
+=== Dataset: Twitch_EN ===
+Running dataset=Twitch_EN, model=aslam, seed=6
+[Twitch_EN][aslam] epoch=001 loss=0.6389 val=AUC=0.7630, AP=0.7672 best_test=AUC=0.7719, AP=0.7825
+[Twitch_EN][aslam] epoch=002 loss=0.5155 val=AUC=0.8114, AP=0.8160 best_test=AUC=0.8213, AP=0.8245
+[Twitch_EN][aslam] epoch=003 loss=0.4486 val=AUC=0.8639, AP=0.8641 best_test=AUC=0.8726, AP=0.8706
+[Twitch_EN][aslam] epoch=004 loss=0.3942 val=AUC=0.8931, AP=0.8906 best_test=AUC=0.8988, AP=0.8944
+[Twitch_EN][aslam] epoch=005 loss=0.3517 val=AUC=0.8980, AP=0.8974 best_test=AUC=0.9045, AP=0.9007
+[Twitch_EN][aslam] epoch=006 loss=0.3240 val=AUC=0.9034, AP=0.9056 best_test=AUC=0.9106, AP=0.9095
+[Twitch_EN][aslam] epoch=007 loss=0.3060 val=AUC=0.9059, AP=0.9082 best_test=AUC=0.9133, AP=0.9137
+[Twitch_EN][aslam] epoch=008 loss=0.2916 val=AUC=0.9096, AP=0.9137 best_test=AUC=0.9184, AP=0.9202
+[Twitch_EN][aslam] epoch=009 loss=0.2792 val=AUC=0.9112, AP=0.9155 best_test=AUC=0.9195, AP=0.9214
+[Twitch_EN][aslam] epoch=010 loss=0.2701 val=AUC=0.9136, AP=0.9172 best_test=AUC=0.9212, AP=0.9232
+[Twitch_EN][aslam] epoch=011 loss=0.2619 val=AUC=0.9154, AP=0.9196 best_test=AUC=0.9219, AP=0.9246
+[Twitch_EN][aslam] epoch=012 loss=0.2522 val=AUC=0.9155, AP=0.9209 best_test=AUC=0.9225, AP=0.9259
+[Twitch_EN][aslam] epoch=013 loss=0.2437 val=AUC=0.9146, AP=0.9209 best_test=AUC=0.9225, AP=0.9259
+[Twitch_EN][aslam] epoch=014 loss=0.2408 val=AUC=0.9160, AP=0.9212 best_test=AUC=0.9241, AP=0.9273
+[Twitch_EN][aslam] epoch=015 loss=0.2344 val=AUC=0.9158, AP=0.9205 best_test=AUC=0.9241, AP=0.9273
+[Twitch_EN][aslam] epoch=016 loss=0.2290 val=AUC=0.9173, AP=0.9233 best_test=AUC=0.9256, AP=0.9295
+[Twitch_EN][aslam] epoch=017 loss=0.2243 val=AUC=0.9185, AP=0.9244 best_test=AUC=0.9261, AP=0.9302
+[Twitch_EN][aslam] epoch=018 loss=0.2188 val=AUC=0.9195, AP=0.9255 best_test=AUC=0.9261, AP=0.9301
+[Twitch_EN][aslam] epoch=019 loss=0.2153 val=AUC=0.9201, AP=0.9258 best_test=AUC=0.9271, AP=0.9309
+[Twitch_EN][aslam] epoch=020 loss=0.2102 val=AUC=0.9197, AP=0.9258 best_test=AUC=0.9271, AP=0.9309
+[Twitch_EN][aslam] epoch=021 loss=0.2097 val=AUC=0.9198, AP=0.9259 best_test=AUC=0.9271, AP=0.9309
+[Twitch_EN][aslam] epoch=022 loss=0.2043 val=AUC=0.9207, AP=0.9261 best_test=AUC=0.9272, AP=0.9318
+[Twitch_EN][aslam] epoch=023 loss=0.2002 val=AUC=0.9223, AP=0.9283 best_test=AUC=0.9281, AP=0.9330
+[Twitch_EN][aslam] epoch=024 loss=0.1979 val=AUC=0.9224, AP=0.9277 best_test=AUC=0.9287, AP=0.9333
+[Twitch_EN][aslam] epoch=025 loss=0.1963 val=AUC=0.9223, AP=0.9280 best_test=AUC=0.9287, AP=0.9333
+[Twitch_EN][aslam] epoch=026 loss=0.1912 val=AUC=0.9233, AP=0.9288 best_test=AUC=0.9289, AP=0.9332
+[Twitch_EN][aslam] epoch=027 loss=0.1894 val=AUC=0.9224, AP=0.9278 best_test=AUC=0.9289, AP=0.9332
+[Twitch_EN][aslam] epoch=028 loss=0.1862 val=AUC=0.9238, AP=0.9293 best_test=AUC=0.9297, AP=0.9342
+[Twitch_EN][aslam] epoch=029 loss=0.1852 val=AUC=0.9242, AP=0.9293 best_test=AUC=0.9295, AP=0.9339
+[Twitch_EN][aslam] epoch=030 loss=0.1807 val=AUC=0.9250, AP=0.9293 best_test=AUC=0.9299, AP=0.9342
+[Twitch_EN][aslam] epoch=031 loss=0.1802 val=AUC=0.9255, AP=0.9292 best_test=AUC=0.9295, AP=0.9332
+[Twitch_EN][aslam] epoch=032 loss=0.1786 val=AUC=0.9262, AP=0.9312 best_test=AUC=0.9306, AP=0.9355
+[Twitch_EN][aslam] epoch=033 loss=0.1768 val=AUC=0.9256, AP=0.9302 best_test=AUC=0.9306, AP=0.9355
+[Twitch_EN][aslam] epoch=034 loss=0.1732 val=AUC=0.9264, AP=0.9297 best_test=AUC=0.9301, AP=0.9344
+[Twitch_EN][aslam] epoch=035 loss=0.1730 val=AUC=0.9273, AP=0.9305 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=036 loss=0.1704 val=AUC=0.9271, AP=0.9312 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=037 loss=0.1686 val=AUC=0.9263, AP=0.9304 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=038 loss=0.1677 val=AUC=0.9247, AP=0.9297 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=039 loss=0.1647 val=AUC=0.9247, AP=0.9292 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=040 loss=0.1644 val=AUC=0.9255, AP=0.9302 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=041 loss=0.1629 val=AUC=0.9255, AP=0.9297 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=042 loss=0.1615 val=AUC=0.9257, AP=0.9314 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=043 loss=0.1599 val=AUC=0.9266, AP=0.9305 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=044 loss=0.1594 val=AUC=0.9270, AP=0.9317 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=045 loss=0.1579 val=AUC=0.9265, AP=0.9311 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=046 loss=0.1559 val=AUC=0.9266, AP=0.9306 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=047 loss=0.1569 val=AUC=0.9268, AP=0.9298 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=048 loss=0.1533 val=AUC=0.9264, AP=0.9291 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=049 loss=0.1530 val=AUC=0.9264, AP=0.9302 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=050 loss=0.1519 val=AUC=0.9258, AP=0.9302 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=051 loss=0.1499 val=AUC=0.9256, AP=0.9289 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=052 loss=0.1500 val=AUC=0.9253, AP=0.9305 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=053 loss=0.1481 val=AUC=0.9257, AP=0.9292 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=054 loss=0.1473 val=AUC=0.9264, AP=0.9313 best_test=AUC=0.9302, AP=0.9340
+[Twitch_EN][aslam] epoch=055 loss=0.1464 val=AUC=0.9257, AP=0.9293 best_test=AUC=0.9302, AP=0.9340
+
+Saved summary to G:\myProject\ASLAM-3\results\revision_2026\efficiency_training\twitch_en\aslam\seed_6.json
+{
+  "args": {
+    "datasets": "Twitch_EN",
+    "model": "aslam",
+    "root": "datasets",
+    "runs": 1,
+    "epochs": 401,
+    "patience": 20,
+    "lr": 0.001,
+    "wd": 0.0005,
+    "dropout": 0.25,
+    "hidden_channels": 64,
+    "num_layers": 3,
+    "batch_size": 8192,
+    "train_ratio": 0.85,
+    "val_ratio": 0.05,
+    "test_ratio": 0.1,
+    "neg_sampling_ratio": 1.0,
+    "seed": 6,
+    "device": "cuda:0",
+    "normalize_features": false,
+    "results_dir": "G:\\myProject\\ASLAM-3\\results\\revision_2026\\efficiency_training\\twitch_en\\aslam",
+    "summary_name": "seed_6.json",
+    "save_best_checkpoints": false,
+    "checkpoint_dir": "results/checkpoints"
+  },
+  "device": "cuda:0",
+  "datasets": {
+    "Twitch_EN": {
+      "aslam": {
+        "runs": [
+          {
+            "dataset": "Twitch_EN",
+            "model": "aslam",
+            "seed": 6,
+            "best_epoch": 35,
+            "val": {
+              "AUC": 0.9272992180215445,
+              "AP": 0.9305184904906392
+            },
+            "test": {
+              "AUC": 0.9301923587481675,
+              "AP": 0.9339810682325813
+            },
+            "history": [
+              {
+                "epoch": 1,
+                "loss": 0.638860662026527,
+                "val": {
+                  "AUC": 0.7629638227549703,
+                  "AP": 0.7671909235354657
+                }
+              },
+              {
+                "epoch": 2,
+                "loss": 0.5155261764160791,
+                "val": {
+                  "AUC": 0.8114251323284027,
+                  "AP": 0.815960175161885
+                }
+              },
+              {
+                "epoch": 3,
+                "loss": 0.4486203900181873,
+                "val": {
+                  "AUC": 0.8639470352922768,
+                  "AP": 0.8640613450130594
+                }
+              },
+              {
+                "epoch": 4,
+                "loss": 0.3941715029644901,
+                "val": {
+                  "AUC": 0.8930685824732683,
+                  "AP": 0.8905721558504041
+                }
+              },
+              {
+                "epoch": 5,
+                "loss": 0.3516651375347885,
+                "val": {
+                  "AUC": 0.8980006771930861,
+                  "AP": 0.8973951495521169
+                }
+              },
+              {
+                "epoch": 6,
+                "loss": 0.3239830880295164,
+                "val": {
+                  "AUC": 0.9033637129676063,
+                  "AP": 0.9056127426300568
+                }
+              },
+              {
+                "epoch": 7,
+                "loss": 0.3060039981216051,
+                "val": {
+                  "AUC": 0.9059307621372112,
+                  "AP": 0.9081804814860114
+                }
+              },
+              {
+                "epoch": 8,
+                "loss": 0.2916091338970243,
+                "val": {
+                  "AUC": 0.9095770877875666,
+                  "AP": 0.9136587701205856
+                }
+              },
+              {
+                "epoch": 9,
+                "loss": 0.27915747601568425,
+                "val": {
+                  "AUC": 0.9112123551826433,
+                  "AP": 0.9155349440176157
+                }
+              },
+              {
+                "epoch": 10,
+                "loss": 0.27013315225968804,
+                "val": {
+                  "AUC": 0.9135995249387897,
+                  "AP": 0.9172200302051674
+                }
+              },
+              {
+                "epoch": 11,
+                "loss": 0.2618631894179698,
+                "val": {
+                  "AUC": 0.915441284922578,
+                  "AP": 0.9195854054858033
+                }
+              },
+              {
+                "epoch": 12,
+                "loss": 0.25222493084117176,
+                "val": {
+                  "AUC": 0.9154550724712032,
+                  "AP": 0.9209466498991037
+                }
+              },
+              {
+                "epoch": 13,
+                "loss": 0.24366713483336921,
+                "val": {
+                  "AUC": 0.9145777996098444,
+                  "AP": 0.920923263851272
+                }
+              },
+              {
+                "epoch": 14,
+                "loss": 0.240771597426109,
+                "val": {
+                  "AUC": 0.9159947107115785,
+                  "AP": 0.9211554882375323
+                }
+              },
+              {
+                "epoch": 15,
+                "loss": 0.23438304127024945,
+                "val": {
+                  "AUC": 0.9158494604900159,
+                  "AP": 0.920548622669964
+                }
+              },
+              {
+                "epoch": 16,
+                "loss": 0.22897836938376334,
+                "val": {
+                  "AUC": 0.9173484556021696,
+                  "AP": 0.9233338249008702
+                }
+              },
+              {
+                "epoch": 17,
+                "loss": 0.2243349942375784,
+                "val": {
+                  "AUC": 0.9185444452852356,
+                  "AP": 0.9244080467379797
+                }
+              },
+              {
+                "epoch": 18,
+                "loss": 0.2187589616117412,
+                "val": {
+                  "AUC": 0.9194890526863917,
+                  "AP": 0.9254609569261576
+                }
+              },
+              {
+                "epoch": 19,
+                "loss": 0.2152674381712931,
+                "val": {
+                  "AUC": 0.9201367468311082,
+                  "AP": 0.9258496651237824
+                }
+              },
+              {
+                "epoch": 20,
+                "loss": 0.2102138961057457,
+                "val": {
+                  "AUC": 0.919728891904336,
+                  "AP": 0.9257811488065606
+                }
+              },
+              {
+                "epoch": 21,
+                "loss": 0.20965612166025396,
+                "val": {
+                  "AUC": 0.9198199538533953,
+                  "AP": 0.9258866717064301
+                }
+              },
+              {
+                "epoch": 22,
+                "loss": 0.20430573706725988,
+                "val": {
+                  "AUC": 0.9206811946814694,
+                  "AP": 0.9260659391265254
+                }
+              },
+              {
+                "epoch": 23,
+                "loss": 0.2002077110522133,
+                "val": {
+                  "AUC": 0.922344357814462,
+                  "AP": 0.9282587160653186
+                }
+              },
+              {
+                "epoch": 24,
+                "loss": 0.19787148839488208,
+                "val": {
+                  "AUC": 0.9223876443043317,
+                  "AP": 0.9277320716680115
+                }
+              },
+              {
+                "epoch": 25,
+                "loss": 0.19628446279848583,
+                "val": {
+                  "AUC": 0.9223135763105546,
+                  "AP": 0.927974486933205
+                }
+              },
+              {
+                "epoch": 26,
+                "loss": 0.19120986342295127,
+                "val": {
+                  "AUC": 0.9232578630710448,
+                  "AP": 0.9287959572731644
+                }
+              },
+              {
+                "epoch": 27,
+                "loss": 0.18944290269027025,
+                "val": {
+                  "AUC": 0.922449527952812,
+                  "AP": 0.9277938837537957
+                }
+              },
+              {
+                "epoch": 28,
+                "loss": 0.18620223661715063,
+                "val": {
+                  "AUC": 0.9237554973842135,
+                  "AP": 0.9293166132915537
+                }
+              },
+              {
+                "epoch": 29,
+                "loss": 0.18518362674942296,
+                "val": {
+                  "AUC": 0.9241580617400016,
+                  "AP": 0.9293482023875369
+                }
+              },
+              {
+                "epoch": 30,
+                "loss": 0.18073337355849825,
+                "val": {
+                  "AUC": 0.924993811635152,
+                  "AP": 0.9292574234819898
+                }
+              },
+              {
+                "epoch": 31,
+                "loss": 0.1801607071487859,
+                "val": {
+                  "AUC": 0.9254552135530961,
+                  "AP": 0.9291666447919544
+                }
+              },
+              {
+                "epoch": 32,
+                "loss": 0.17856165380812355,
+                "val": {
+                  "AUC": 0.9261673564716189,
+                  "AP": 0.9312314214244718
+                }
+              },
+              {
+                "epoch": 33,
+                "loss": 0.17684887479331915,
+                "val": {
+                  "AUC": 0.9256071972286385,
+                  "AP": 0.9302039431197704
+                }
+              },
+              {
+                "epoch": 34,
+                "loss": 0.17321912683772347,
+                "val": {
+                  "AUC": 0.9263671156063509,
+                  "AP": 0.9297125097892798
+                }
+              },
+              {
+                "epoch": 35,
+                "loss": 0.1730489836918762,
+                "val": {
+                  "AUC": 0.9272992180215445,
+                  "AP": 0.9305184904906392
+                }
+              },
+              {
+                "epoch": 36,
+                "loss": 0.17044198379830724,
+                "val": {
+                  "AUC": 0.9271356912820368,
+                  "AP": 0.9311786183200188
+                }
+              },
+              {
+                "epoch": 37,
+                "loss": 0.1686268552531331,
+                "val": {
+                  "AUC": 0.9263398611497661,
+                  "AP": 0.930422139603322
+                }
+              },
+              {
+                "epoch": 38,
+                "loss": 0.16774467144166177,
+                "val": {
+                  "AUC": 0.9246824695487561,
+                  "AP": 0.9297229768368404
+                }
+              },
+              {
+                "epoch": 39,
+                "loss": 0.164662669863968,
+                "val": {
+                  "AUC": 0.9247170987406518,
+                  "AP": 0.9291610325814833
+                }
+              },
+              {
+                "epoch": 40,
+                "loss": 0.1643706869929761,
+                "val": {
+                  "AUC": 0.9255174178422422,
+                  "AP": 0.9301554950333294
+                }
+              },
+              {
+                "epoch": 41,
+                "loss": 0.16290056101507852,
+                "val": {
+                  "AUC": 0.9255122875915911,
+                  "AP": 0.9296645350976944
+                }
+              },
+              {
+                "epoch": 42,
+                "loss": 0.16154410103719968,
+                "val": {
+                  "AUC": 0.9257473171995502,
+                  "AP": 0.9313761911838538
+                }
+              },
+              {
+                "epoch": 43,
+                "loss": 0.15987994501260885,
+                "val": {
+                  "AUC": 0.9265691192257427,
+                  "AP": 0.9304994295206651
+                }
+              },
+              {
+                "epoch": 44,
+                "loss": 0.15937556140385342,
+                "val": {
+                  "AUC": 0.9270375752383322,
+                  "AP": 0.9317060134061115
+                }
+              },
+              {
+                "epoch": 45,
+                "loss": 0.15787594585723455,
+                "val": {
+                  "AUC": 0.9264661935720525,
+                  "AP": 0.9310526376711805
+                }
+              },
+              {
+                "epoch": 46,
+                "loss": 0.15591734294402865,
+                "val": {
+                  "AUC": 0.9266249107015746,
+                  "AP": 0.9306086351425992
+                }
+              },
+              {
+                "epoch": 47,
+                "loss": 0.1568935897077479,
+                "val": {
+                  "AUC": 0.9268281968836292,
+                  "AP": 0.9297777683257047
+                }
+              },
+              {
+                "epoch": 48,
+                "loss": 0.1533034126199412,
+                "val": {
+                  "AUC": 0.9264126465808803,
+                  "AP": 0.9291350043240055
+                }
+              },
+              {
+                "epoch": 49,
+                "loss": 0.15302230858917137,
+                "val": {
+                  "AUC": 0.9264225864415171,
+                  "AP": 0.930247438793508
+                }
+              },
+              {
+                "epoch": 50,
+                "loss": 0.1519079983615545,
+                "val": {
+                  "AUC": 0.9257832289541086,
+                  "AP": 0.9301975398427883
+                }
+              },
+              {
+                "epoch": 51,
+                "loss": 0.14985099709491334,
+                "val": {
+                  "AUC": 0.9255635900981034,
+                  "AP": 0.9289426010524328
+                }
+              },
+              {
+                "epoch": 52,
+                "loss": 0.14999169546385985,
+                "val": {
+                  "AUC": 0.9252647529976696,
+                  "AP": 0.9304851635843331
+                }
+              },
+              {
+                "epoch": 53,
+                "loss": 0.1480756142801188,
+                "val": {
+                  "AUC": 0.9256716460024446,
+                  "AP": 0.9291805949813221
+                }
+              },
+              {
+                "epoch": 54,
+                "loss": 0.14733714377535484,
+                "val": {
+                  "AUC": 0.9264331675834853,
+                  "AP": 0.9312611394661605
+                }
+              },
+              {
+                "epoch": 55,
+                "loss": 0.1464454764631153,
+                "val": {
+                  "AUC": 0.9257200627429655,
+                  "AP": 0.929348648107179
+                }
+              }
+            ],
+            "graph": {
+              "num_nodes": 7126,
+              "num_edges": 35324,
+              "num_features": 128
+            },
+            "split_hashes": {
+              "train": "26F67492413BCE886C8E19C0D7007C8FEEAF13C7F3789DA14A543946E6B5DBE7",
+              "val": "B12C2E4C1C9BB2098CC72EC17D1CF28B4BB12D77BD709B34392134D282F3A5B3",
+              "test": "15F58C5B874D98696483D6B25E87058D53928309DA3EAAE5795060C428AB2F92"
+            },
+            "checkpoint": null,
+            "efficiency": {
+              "parameters": 110467,
+              "train_seconds": 13.013944400001492,
+              "peak_memory_bytes": 155170304
+            }
+          }
+        ],
+        "test_auc": {
+          "mean": 0.9301923587481675,
+          "std": 0.0
+        },
+        "test_ap": {
+          "mean": 0.9339810682325813,
+          "std": 0.0
+        },
+        "best_epoch": {
+          "mean": 35.0,
+          "std": 0.0
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 15.643754005432129
+}
+=== attempt 1 finished 2026-08-24T14:43:39.497122+00:00 rc=0 ===

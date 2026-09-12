@@ -1,0 +1,123 @@
+{
+  "manifest_version": 1,
+  "updated_on": "2026-08-17",
+  "data_root": "datasets",
+  "core_model_sha256": "8117927C0327D4E2E3191ED2366214ED2D771E7221BF4B7B1850DDB07E682153",
+  "counting_convention": "Undirected edges are counted once after removing self-loops and duplicate orientations.",
+  "datasets": [
+    {
+      "id": "dblp_local_4057",
+      "paper_name": "DBLP-local-4057",
+      "load_key": "dblp",
+      "availability": "present",
+      "provenance_status": "unverified",
+      "source_url": null,
+      "source_note": "Local NPY variant; its statistics do not match the DBLP version reported by the original ASLAM paper. Do not label it as a standard DBLP benchmark until its origin is recovered.",
+      "processed_stats": {"nodes": 4057, "undirected_edges": 3528, "features": 334, "classes": 4},
+      "files": [
+        {"path": "DBLP/dblp_adj.npy", "sha256": "41CCF3E48522018E2DC9248BEC34C53DCE7027488EB51E8AD40444D2DA3237C1"},
+        {"path": "DBLP/dblp_feat.npy", "sha256": "B69B332FFEC56A9C706C09FC8F34611923268DC393100AD43710575BFC9BD154"},
+        {"path": "DBLP/dblp_label.npy", "sha256": "ABAB4E2FD2F2E22A8505ACED08D2DE4B76BB2A76F040B6FBAE92E44DE7776502"}
+      ]
+    },
+    {
+      "id": "pubmed_diabetes",
+      "paper_name": "PubMed-Diabetes",
+      "load_key": "pubmed",
+      "availability": "present",
+      "provenance_status": "verified_download",
+      "source_url": "https://linqs-data.soe.ucsc.edu/public/Pubmed-Diabetes.tgz",
+      "retrieved_on": "2026-08-17",
+      "source_note": "The official LINQS archive was downloaded and extracted into the source audit directory. All three files consumed by the loader match the archive payload byte for byte by SHA256.",
+      "processed_stats": {"nodes": 19717, "undirected_edges": 44324, "features": 500, "classes": 3},
+      "files": [
+        {"path": "PubMed/source/Pubmed-Diabetes.tgz", "sha256": "218E3C86146CF6D470B305D824F26C86845F0C858AD3FDD269F6CD2CE63E12BD"},
+        {"path": "PubMed/Pubmed-Diabetes.DIRECTED.cites.tab", "sha256": "5F8D710649F2808B2FFE73DFE9AB9CE7B06DA2CCFE3FD3D6660520A8E4AE2141"},
+        {"path": "PubMed/Pubmed-Diabetes.GRAPH.pubmed.tab", "sha256": "5F7E39F554E1DF9C755A55310ECDDBD44276CD74CE2FFD827F1DCC2D9AD5719B"},
+        {"path": "PubMed/Pubmed-Diabetes.NODE.paper.tab", "sha256": "41FB276F4BCCF91FC1EEABA792AB6B15FE086FBFF1CBF995F7BAE22B740C90FF"}
+      ]
+    },
+    {
+      "id": "amazon_photo",
+      "paper_name": "Amazon Photo",
+      "load_key": "amazon_photo",
+      "availability": "present",
+      "provenance_status": "verified_download",
+      "source_url": "https://github.com/shchur/gnn-benchmark/raw/master/data/npz/amazon_electronics_photo.npz",
+      "retrieved_on": "2026-08-16",
+      "source_note": "Downloaded as a separate artifact. The loader symmetrizes the directed sparse entries by union before counting undirected edges.",
+      "processed_stats": {"nodes": 7650, "undirected_edges": 119081, "features": 745, "classes": 8},
+      "files": [
+        {"path": "Amazon_Photo/amazon_electronics_photo.npz", "sha256": "BDB1FEB8E6FF42EE44024B04479145029C563FD42FC31BFF80AF20887BA0439A"}
+      ]
+    },
+    {
+      "id": "cora_raw_11881",
+      "paper_name": "CoRA-Raw-11881",
+      "load_key": "cora",
+      "availability": "present",
+      "provenance_status": "unverified",
+      "source_url": null,
+      "source_note": "Custom raw-text variant with 11,881 nodes; it is not the standard 2,708-node Planetoid Cora dataset. Exact origin and preprocessing history remain unknown.",
+      "processed_stats": {"nodes": 11881, "undirected_edges": 31482, "features": 9568, "classes": 32},
+      "files": [
+        {"path": "CoRA/CoRA_Raw/authorship.txt", "sha256": "5391BD03B3F75384592ED9D5850819AF330DAC2A7A8F195344A1956142A70DD2"},
+        {"path": "CoRA/CoRA_Raw/authors_dataset.txt", "sha256": "90C077CDDA1A94A0EE9CB53FEEF33720D65B025051569CD6C4B5D8A8B7D88644"},
+        {"path": "CoRA/CoRA_Raw/authors_dictionary.txt", "sha256": "9BF04B9C15365E13243640873A723E95C5F4D52206BAFD30AD38B7E6A58C84EA"},
+        {"path": "CoRA/CoRA_Raw/citations.txt", "sha256": "2B9867BBCB51EC0E354C077CAD8DC67B45C9DF0F78306CEE641651406CE1E5CA"},
+        {"path": "CoRA/CoRA_Raw/papers_dataset.txt", "sha256": "DFA6DF0CBB2452FEFE1F3845F0509998EFFA549BC8223E244E0816651258276F"},
+        {"path": "CoRA/CoRA_Raw/tags_list.txt", "sha256": "EA538C04ADEA5DD4D99E080A89EE877598A43B42B9CC1C69795BEC76E8D1FBF0"},
+        {"path": "CoRA/CoRA_Raw/topics.txt", "sha256": "4442DB98F3D9B3BB475157B4DFA6B05C3E1FD6955E763A2D4C882FC38A526E58"},
+        {"path": "CoRA/CoRA_Raw/words_dictionary.txt", "sha256": "11DB3F57007881A6FF0E873EE06A24AB87E1F5BEAC7985686169D313100E9AB8"}
+      ]
+    },
+    {
+      "id": "twitch_en_musae",
+      "paper_name": "Twitch-EN",
+      "load_key": "twitch_en",
+      "availability": "present",
+      "provenance_status": "partial",
+      "source_url": "https://snap.stanford.edu/data/twitch.zip",
+      "retrieved_on": "2026-08-17",
+      "source_note": "The official SNAP Twitch archive was downloaded and its ENGB edge set and mature labels match the historical local JSON exactly. Provenance remains partial because the official sparse feature IDs span 3,170 columns whereas the loader consumes a dense 128-dimensional matrix, and no retained script or metadata explains that transformation.",
+      "processed_stats": {"nodes": 7126, "undirected_edges": 35324, "features": 128, "classes": 2},
+      "files": [
+        {"path": "Twitch_EN/source/twitch.zip", "sha256": "65A6C4C23DA23889517734A8C947E522B2F0C7DB179559A3904AEB8793D004DC"},
+        {"path": "Twitch_EN/source/snap_twitch/twitch/ENGB/musae_ENGB_edges.csv", "sha256": "5EA4D7F7267454E9523577EB2A9B4DCB7A22DD660A548240F01B815D08E0E3CC"},
+        {"path": "Twitch_EN/source/snap_twitch/twitch/ENGB/musae_ENGB_features.json", "sha256": "EFCD846F7B687D299C9C674F3CDA43CD70DE8307D2558895BDDD3645EB38D500"},
+        {"path": "Twitch_EN/source/snap_twitch/twitch/ENGB/musae_ENGB_target.csv", "sha256": "E9D51399878216D2DD662B0A152B602CCCDE7B5CBB8452CB91D9379F64114443"},
+        {"path": "Twitch_EN/musae_Twitch_EN.json", "sha256": "667C83C2EBD423CE3A4AF8E7A538A9647E0D2557730494246DB28792E4616EC5"}
+      ]
+    },
+    {
+      "id": "nf_bot_iot",
+      "paper_name": "NF-BoT-IoT",
+      "load_key": null,
+      "availability": "present",
+      "provenance_status": "verified_download",
+      "source_url": "https://doi.org/10.48610/62e6d80",
+      "source_note": "Official NF-BoT-IoT v1 BagIt package. Neither the v1 nor v2 official CSV contains a timestamp, so temporal claims are prohibited. The verified revision protocol constructs a static undirected IP:port graph and ten deterministic unseen-IP splits; Label and Attack are retained only for audit and stratification, not as model inputs.",
+      "processed_stats": {"nodes": 77177, "undirected_edges": 493513, "features": 6, "classes": null},
+      "files": [
+        {"path": "NF_BoT_IoT/source/UQ_62e6d80_NF-BoT-IoT.zip", "sha256": "091B10AE174EED345E5E8695273948DD85304266DBC1CEA4C119B3E20BF0808C"},
+        {"path": "NF_BoT_IoT/bagit/de2c6f75dd50d933_MOHANAD_A4706/data/NF-BoT-IoT.csv", "sha256": "0DCAEB12918DCCEE4127E537863366958A2FDC222FDA06E0B1B0458C31A429FF"}
+      ]
+    },
+    {
+      "id": "coauthor_cs",
+      "paper_name": "Coauthor CS",
+      "load_key": "coauthor_cs",
+      "legacy_aliases": ["amz_photo"],
+      "availability": "present",
+      "provenance_status": "verified_download",
+      "source_url": "https://github.com/shchur/gnn-benchmark/raw/master/data/npz/ms_academic_cs.npz",
+      "retrieved_on": "2026-08-17",
+      "source_note": "The official gnn-benchmark NPZ was downloaded into the source audit directory and matches the historical local file byte for byte by SHA256. This confirms that the file previously mislabeled as Amazon Photo is Coauthor CS; existing results produced through the old Amazon aliases must be relabeled.",
+      "processed_stats": {"nodes": 18333, "undirected_edges": 81894, "features": 6805, "classes": 15},
+      "files": [
+        {"path": "amz_Photo/source/ms_academic_cs.npz", "sha256": "933C745734E78908C7EB77172A673FEE0503F30E26E5A99B36814D88534C42E3"},
+        {"path": "amz_Photo/ms_academic_cs.npz", "sha256": "933C745734E78908C7EB77172A673FEE0503F30E26E5A99B36814D88534C42E3"}
+      ]
+    }
+  ]
+}

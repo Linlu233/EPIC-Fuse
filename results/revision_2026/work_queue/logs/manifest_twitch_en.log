@@ -1,0 +1,5 @@
+
+=== attempt 1 started 2026-08-18T16:27:54.652120+00:00 ===
+["C:\\Users\\linlu\\miniconda3\\envs\\ASLAM_THC\\python.exe", "G:\\myProject\\ASLAM-3\\scripts\\build_paired_summary_from_checkpoints.py", "G:\\myProject\\ASLAM-3\\results\\revision_2026\\formal_checkpoints_paired\\twitch_en", "--dataset", "Twitch_EN", "--expected-seeds", "2-11", "--expected-core-sha256", "8117927C0327D4E2E3191ED2366214ED2D771E7221BF4B7B1850DDB07E682153", "--output", "G:\\myProject\\ASLAM-3\\results\\revision_2026\\formal_training\\formal_twitch_en_paired_checkpoint_manifest.json"]
+Checkpoint manifest written: results\revision_2026\formal_training\formal_twitch_en_paired_checkpoint_manifest.json
+=== attempt 1 finished 2026-08-18T16:27:58.697047+00:00 rc=0 ===

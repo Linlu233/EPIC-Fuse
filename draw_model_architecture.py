@@ -32,7 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dpi", type=int, default=600)
     parser.add_argument(
         "--variant",
-        choices=("all", "journal", "aslam"),
+        choices=("all", "journal", "aslam", "ssaf-detail"),
         default="all",
         help="Which architecture style to render.",
     )
@@ -222,13 +222,13 @@ def draw_journal_architecture(output_dir: Path, dpi: int, hide_header_text: bool
 
     add_box(ax, 23.0, 34.6, 15.5, 8.8, "Residual GCN\nEncoder", PALETTE["struct"], fontsize=9.6)
     add_box(ax, 42.0, 34.6, 19.0, 8.8, "Local-Global Graph\nEncoder\nGATv2 + GCN", PALETTE["struct"], fontsize=8.3)
-    add_box(ax, 65.0, 34.6, 20.0, 8.8, "Bi-directional Selective\nMixer\nDepthwise Conv + Gated Scan", PALETTE["struct"], fontsize=7.8)
+    add_box(ax, 65.0, 34.6, 20.0, 8.8, "Bidirectional SGSM\nDepthwise Conv +\nGated Recurrence", PALETTE["struct"], fontsize=7.8)
     add_box(ax, 89.0, 34.6, 14.8, 8.8, "Structure Node\nEmbeddings $h^S$", PALETTE["struct"], fontsize=9.1)
     add_note(ax, 106.2, 35.0, 11.2, 6.8, "Multi-scale states\n$\\{h^{(0)},\\ldots,h^{(L)}\\}$")
 
     add_box(ax, 37.5, 12.8, 21.0, 9.2, "Pair Composer\n$[u,v,|u-v|,u\\odot v,e_{uv}]$", PALETTE["pair"], fontsize=9.65)
     add_box(ax, 63.0, 12.8, 15.4, 9.2, "Pairwise Token\nAttention", PALETTE["enhanced"], fontsize=9.7)
-    add_box(ax, 82.5, 12.8, 16.4, 9.2, "SSM-Attention\nPair Fusion", PALETTE["enhanced"], fontsize=9.25)
+    add_box(ax, 82.5, 12.8, 16.4, 9.2, "SGSM-Attention\nPair Fusion", PALETTE["enhanced"], fontsize=9.25)
     add_box(ax, 103.0, 12.8, 15.2, 9.2, "Expert Mix\n$\\ell_{expert}$", PALETTE["enhanced"], fontsize=9.65)
     add_note(ax, 64.0, 22.0, 38.5, 3.1, "Pair tokens: $[h_u^A,h_v^A,h_u^S,h_v^S,\\phi_A,\\phi_S,\\phi_\\Delta,\\phi_\\mu,\\phi_e]$")
 
@@ -265,7 +265,7 @@ def draw_journal_architecture(output_dir: Path, dpi: int, hide_header_text: bool
         ax.text(
             2.5,
             76.8,
-            "Selective State-Space Attention Fusion for Attribute-Structure Link Prediction",
+            "Selective State and Attention Fusion for Attribute-Structure Link Prediction",
             fontsize=11.0,
         )
     save_outputs(
@@ -306,13 +306,13 @@ def draw_aslam_architecture(output_dir: Path, dpi: int, hide_header_text: bool =
 
     add_box(ax, 41.8, 32.2, 20.5, 9.2, "Pair Composer\n$[u,v,|u-v|,u\\odot v,e_{uv}]$", PALETTE["pair"], fontsize=9.7)
     add_box(ax, 66.5, 32.2, 15.2, 9.2, "Pairwise Token\nAttention", PALETTE["enhanced"], fontsize=9.8)
-    add_box(ax, 85.5, 32.2, 16.2, 9.2, "SSM-Attention\nPair Fusion", PALETTE["enhanced"], fontsize=9.35)
+    add_box(ax, 85.5, 32.2, 16.2, 9.2, "SGSM-Attention\nPair Fusion", PALETTE["enhanced"], fontsize=9.35)
     add_box(ax, 103.5, 32.2, 15.0, 9.2, "Expert Mix\n$\\ell_{expert}$", PALETTE["enhanced"], fontsize=9.7)
     add_note(ax, 69.0, 42.4, 31.8, 2.5, "Pair tokens: $[h_u^A,h_v^A,h_u^S,h_v^S,\\phi_A,\\phi_S,\\phi_\\Delta,\\phi_\\mu,\\phi_e]$", fontsize=8.0)
 
     add_box(ax, 23.0, 12.2, 15.0, 8.8, "Residual GCN\nEncoder", PALETTE["struct"], fontsize=9.9)
     add_box(ax, 44.5, 12.2, 18.8, 8.8, "Local-Global Graph\nEncoder\nGATv2 + GCN", PALETTE["struct"], fontsize=8.3)
-    add_box(ax, 67.0, 12.2, 20.0, 8.8, "Bi-directional Selective\nMixer\nDepthwise Conv + Gated Scan", PALETTE["struct"], fontsize=7.8)
+    add_box(ax, 67.0, 12.2, 20.0, 8.8, "Bidirectional SGSM\nDepthwise Conv +\nGated Recurrence", PALETTE["struct"], fontsize=7.8)
     add_box(ax, 90.5, 12.2, 15.5, 8.8, "Structure Embeddings\n$h^S$", PALETTE["struct"], fontsize=9.0)
     add_note(ax, 108.2, 21.0, 10.2, 4.6, "Multi-scale states\n$\\{h^{(0)},\\ldots,h^{(L)}\\}$", fontsize=8.0)
 
@@ -349,7 +349,7 @@ def draw_aslam_architecture(output_dir: Path, dpi: int, hide_header_text: bool =
         ax.text(
             3.0,
             72.1,
-            "Selective State-Space Attention Fusion for Attribute-Structure Link Prediction",
+            "Selective State and Attention Fusion for Attribute-Structure Link Prediction",
             fontsize=10.8,
         )
     save_outputs(
@@ -366,6 +366,89 @@ def draw_aslam_architecture(output_dir: Path, dpi: int, hide_header_text: bool =
     plt.close(fig)
 
 
+def draw_ssaf_detail(output_dir: Path, dpi: int, hide_header_text: bool = False) -> None:
+    fig, ax = plt.subplots(figsize=(15.8, 8.8), dpi=240)
+    ax.set_xlim(0, 160)
+    ax.set_ylim(0, 90)
+    ax.axis("off")
+
+    add_panel(ax, 2, 13, 30, 64, "Nine 64-D Edge Tokens")
+    add_panel(ax, 35, 13, 59, 64, "SGSM-Attention Block (repeated twice)")
+    add_panel(ax, 97, 13, 36, 64, "Pooling and Expert Paths")
+    add_panel(ax, 136, 13, 22, 64, "Controlled Output", fontsize=9.2)
+
+    add_box(ax, 5.0, 62.0, 24.0, 8.0, "Endpoint tokens (4)\n$h_u^A,h_v^A,h_u^S,h_v^S$", PALETTE["attr"], fontsize=9.2)
+    add_box(ax, 5.0, 49.5, 24.0, 8.0, "Pair-summary tokens (2)\n" r"$\phi_A(r_{uv}^A),\phi_S(r_{uv}^S)$", PALETTE["pair"], fontsize=8.8)
+    add_box(ax, 5.0, 37.0, 24.0, 8.0, "Cross-branch tokens (2)\n" r"$\phi_\Delta,\phi_\mu$", PALETTE["enhanced"], fontsize=9.0)
+    add_box(ax, 5.0, 24.5, 24.0, 8.0, "Heuristic token (1)\n" r"$\phi_e(e_{uv}),\ e_{uv}\in\mathbb{R}^{8}$", PALETTE["input"], fontsize=9.0)
+    add_note(ax, 5.0, 16.8, 24.0, 4.7, "Stack all nine tokens\n(no positional embedding or causal mask)", fontsize=7.6)
+
+    add_box(ax, 38.0, 62.0, 15.0, 7.5, "Pre-LayerNorm", PALETTE["struct"], fontsize=9.3)
+    add_box(ax, 57.0, 62.0, 16.0, 7.5, "Depthwise Conv1d\n$k=3$, groups $=64$", PALETTE["struct"], fontsize=8.5)
+    add_box(ax, 77.0, 62.0, 14.0, 7.5, "Normalized-token\nresidual", PALETTE["struct"], fontsize=8.7)
+    add_poly_arrow(ax, [(29.0, 19.1), (33.0, 19.1), (33.0, 65.8), (38.0, 65.8)])
+    add_arrow(ax, 53.0, 65.8, 57.0, 65.8)
+    add_arrow(ax, 73.0, 65.8, 77.0, 65.8)
+
+    add_box(ax, 39.0, 47.0, 21.0, 9.5, "Forward / reverse SGSM\n" r"$g_t=\sigma(W_gz_t+b_g)$" "\n" r"$c_t=\tanh(W_cz_t+b_c)$" "\n" r"$h_t=g_tc_t+(1-g_t)h_{t-1}$", PALETTE["struct"], fontsize=7.35)
+    add_box(ax, 66.0, 47.0, 24.0, 9.5, "Directional merge\n" r"$[z_t,h_t^{\rightarrow},h_t^{\leftarrow}]$" "\nLinear " r"$192\rightarrow64$", PALETTE["struct"], fontsize=8.3)
+    add_poly_arrow(ax, [(80.0, 62.0), (80.0, 59.0), (49.5, 59.0), (49.5, 56.5)])
+    add_poly_arrow(ax, [(88.0, 62.0), (93.0, 62.0), (93.0, 44.0), (49.5, 44.0), (49.5, 41.0)])
+    add_arrow(ax, 60.0, 51.8, 66.0, 51.8)
+
+    add_box(ax, 39.0, 33.0, 21.0, 8.0, "Four-head\nself-attention", PALETTE["enhanced"], fontsize=9.1)
+    add_box(ax, 66.0, 33.0, 24.0, 8.0, "Add input + SGSM + attention\n(first residual)", PALETTE["enhanced"], fontsize=8.8)
+    add_arrow(ax, 60.0, 37.0, 66.0, 37.0)
+    add_poly_arrow(ax, [(78.0, 47.0), (78.0, 43.8), (85.0, 43.8), (85.0, 41.0)])
+
+    add_box(ax, 39.0, 19.5, 21.0, 7.5, "Pre-LayerNorm FFN\n" r"$64\rightarrow128\rightarrow64$", PALETTE["enhanced"], fontsize=8.8)
+    add_box(ax, 66.0, 19.5, 24.0, 7.5, "Add block state\n(second residual)", PALETTE["enhanced"], fontsize=9.0)
+    add_arrow(ax, 78.0, 33.0, 78.0, 29.2)
+    add_poly_arrow(ax, [(78.0, 29.2), (49.5, 29.2), (49.5, 27.0)])
+    add_arrow(ax, 60.0, 23.2, 66.0, 23.2)
+    add_note(ax, 39.0, 14.8, 51.0, 3.5, "Finite sequences only: $T=9$ here and $T=4$ in the structural mixer", fontsize=8.3)
+
+    add_box(ax, 100.0, 62.0, 30.0, 8.0, "Learned token pooling\nLinear " r"$64\rightarrow1$" " + softmax sum", PALETTE["enhanced"], fontsize=9.0)
+    add_arrow(ax, 94.0, 23.2, 96.0, 23.2)
+    add_poly_arrow(ax, [(96.0, 23.2), (96.0, 66.0), (100.0, 66.0)])
+    add_box(ax, 100.0, 48.5, 30.0, 8.0, "Nine-token expert\n" r"$[b,s_A+s_S,p]\rightarrow64\rightarrow\ell_9$", PALETTE["enhanced"], fontsize=8.6)
+    add_box(ax, 100.0, 36.0, 30.0, 8.0, "Auxiliary five-token attention\nmean pool " r"$\rightarrow\ell_5$", PALETTE["enhanced"], fontsize=8.7)
+    add_box(ax, 100.0, 23.5, 30.0, 8.0, "Residual expert\n" r"$[b,p,q]+b\rightarrow\ell_r$", PALETTE["enhanced"], fontsize=8.8)
+    add_note(ax, 101.0, 16.8, 28.0, 4.2, r"$\ell_{expert}=(\ell_9+\ell_5+\ell_r)/3$", fontsize=8.8)
+    add_arrow(ax, 115.0, 62.0, 115.0, 56.5)
+
+    add_box(ax, 139.0, 60.5, 16.0, 8.5, "Stable base logit\n" r"$\ell_{base}$", PALETTE["pair"], fontsize=9.1)
+    add_box(ax, 139.0, 46.0, 16.0, 8.5, "Edge gate " r"$[s_A,s_S,p,b]$" "\n" r"$256\rightarrow64\rightarrow1$" "\n" r"$\alpha_{uv}=\sigma(\cdot)$", PALETTE["final"], fontsize=7.8)
+    add_box(ax, 139.0, 31.5, 16.0, 8.5, "Ordered logit\n" r"$(1-\alpha)\ell_{base}+\alpha\ell_{expert}$", PALETTE["final"], fontsize=8.2)
+    add_box(ax, 139.0, 17.0, 16.0, 8.5, "Undirected wrapper\n" r"$[\ell_{uv}+\ell_{vu}]/2$", PALETTE["final"], fontsize=8.7)
+    add_poly_arrow(ax, [(130.0, 18.9), (134.0, 18.9), (134.0, 35.8), (139.0, 35.8)])
+    add_poly_arrow(ax, [(130.0, 66.0), (136.0, 66.0), (136.0, 50.2), (139.0, 50.2)])
+    add_poly_arrow(ax, [(155.0, 64.8), (156.5, 64.8), (156.5, 35.8), (155.0, 35.8)])
+    add_arrow(ax, 147.0, 46.0, 147.0, 40.0)
+    add_arrow(ax, 147.0, 31.5, 147.0, 25.5)
+
+    if not hide_header_text:
+        ax.text(2.5, 84.0, "ASLAM-SSAF Edge-Level Fusion Detail", fontsize=15.6, weight="semibold")
+        ax.text(
+            2.5,
+            79.8,
+            "Implementation-consistent SGSM, attention, residual, pooling, expert, gate, and symmetry paths",
+            fontsize=10.8,
+        )
+    save_outputs(
+        fig,
+        output_dir,
+        dpi,
+        stem=(
+            "model_ssaf_internal_block_detail_notext"
+            if hide_header_text
+            else "model_ssaf_internal_block_detail"
+        ),
+        include_default_alias=False,
+    )
+    plt.close(fig)
+
+
 def main() -> None:
     args = parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -374,6 +457,8 @@ def main() -> None:
         draw_journal_architecture(args.output_dir, args.dpi, hide_header_text=args.hide_header_text)
     if args.variant in ("all", "aslam"):
         draw_aslam_architecture(args.output_dir, args.dpi, hide_header_text=args.hide_header_text)
+    if args.variant in ("all", "ssaf-detail"):
+        draw_ssaf_detail(args.output_dir, args.dpi, hide_header_text=args.hide_header_text)
     print(f"Saved architecture figures to: {args.output_dir}")
 
 

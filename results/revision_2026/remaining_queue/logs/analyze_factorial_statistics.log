@@ -1,0 +1,6 @@
+
+=== attempt 1 started 2026-08-24T20:29:50.331563+00:00 ===
+["C:\\Users\\linlu\\miniconda3\\envs\\ASLAM_THC\\python.exe", "G:\\myProject\\ASLAM-3\\scripts\\analyze_factorial_results.py"]
+Wrote G:\myProject\ASLAM-3\results\revision_2026\factorial_statistics.json
+Wrote G:\myProject\ASLAM-3\results\revision_2026\factorial_statistics.md
+=== attempt 1 finished 2026-08-24T20:29:52.373823+00:00 rc=0 ===

@@ -1,0 +1,221 @@
+{
+  "protocol": {
+    "checkpoint": "G:\\myProject\\ASLAM-3\\results\\revision_2026\\formal_checkpoints_paired\\amazon_photo\\aslam\\seed_8.pt",
+    "dataset": "Amazon_Photo",
+    "model": "aslam",
+    "seed": 8,
+    "device": "cuda:0",
+    "negative_strategy": "mixed",
+    "corruption_direction": "target",
+    "ranking_negatives": 1000,
+    "ranking_ks": [
+      10,
+      50,
+      100
+    ],
+    "ranking_score_domain": "logits",
+    "scoring_mode": "cached",
+    "profile_mode": "uncached",
+    "split_hashes": {
+      "train": "4C63841874B2621512D66E25783599F910E413F6E5D6DC9620E1EE919B9E0844",
+      "val": "EBCA5387C3C240D579DD9F6A017BC8B11F07BD9E0AE238AE4FA9BED324D7B146",
+      "test": "D1A827B1D5081C8A6FAD6587423A6E67DE7CFF2AAE8B532792B94163BCDCFF2E"
+    },
+    "core_model_sha256": "8117927C0327D4E2E3191ED2366214ED2D771E7221BF4B7B1850DDB07E682153",
+    "allow_missing_provenance": false
+  },
+  "integrity": {
+    "message_passing_edge_index_sha256": "BF7433B7202929BF70BDAD428D64DF6415417681B30667FF0528D4034AF0E743",
+    "full_graph_edge_index_sha256": "23F1C6083032500B35B3D873DE5A90502438B5E26277B7FDC4FC90CC0420A3CC",
+    "ranking_positive_queries_sha256": "8318D78BEFC74783A1C08DBA06CA3001DB91B514D32DC8EF5139D3C97C428044",
+    "ranking_grouped_negatives_sha256": "C7825E115BA77D8B43E35B2943D4AA700194F47A6BF4259C07878C0464B16138",
+    "cache_equivalence": {
+      "required": true,
+      "status": "pass",
+      "candidates": 256,
+      "candidate_inputs_sha256": "C165D304820D3E9567A422B0A0C70C5910BF074BA2347C8926EF1522C3D5D9FE",
+      "forward_logits": {
+        "passed": true,
+        "criterion": "allclose_and_max_abs_lte_atol",
+        "allclose_passed": true,
+        "atol": 1e-05,
+        "rtol": 1e-05,
+        "max_abs": 1.430511474609375e-06,
+        "mean_abs": 2.5850022211670876e-07,
+        "exact_fraction": 0.50390625
+      },
+      "reverse_logits": {
+        "passed": true,
+        "criterion": "allclose_and_max_abs_lte_atol",
+        "allclose_passed": true,
+        "atol": 1e-05,
+        "rtol": 1e-05,
+        "max_abs": 1.430511474609375e-06,
+        "mean_abs": 2.2258609533309937e-07,
+        "exact_fraction": 0.55078125
+      },
+      "symmetric_logits": {
+        "passed": true,
+        "criterion": "allclose_and_max_abs_lte_atol",
+        "allclose_passed": true,
+        "atol": 1e-05,
+        "rtol": 1e-05,
+        "max_abs": 9.5367431640625e-07,
+        "mean_abs": 1.9231811165809631e-07,
+        "exact_fraction": 0.5859375
+      },
+      "cached_scorer": {
+        "adapter": "CachedASLAMScorer",
+        "model_class": "ASLAM",
+        "variant": "aslam",
+        "cached_tensors": {
+          "attribute_repr": [
+            7650,
+            64
+          ],
+          "structure_repr": [
+            7650,
+            64
+          ]
+        },
+        "equivalence_scope": "Only candidate-independent node representations are cached; all pair composition, heuristic inputs, attention, gates, and logits are recomputed for every candidate edge."
+      }
+    }
+  },
+  "graph": {
+    "nodes": 7650,
+    "undirected_edges": 119081,
+    "features": 745,
+    "test_candidates": 23816,
+    "ranking_queries": 11908
+  },
+  "ordered": {
+    "AUC": 0.9904524360371626,
+    "AP": 0.9888512416303054
+  },
+  "symmetric": {
+    "AUC": 0.9904344812299062,
+    "AP": 0.9886153543403347
+  },
+  "endpoint_symmetry": {
+    "logit_gap": {
+      "mean_abs": 0.29081959507046756,
+      "median_abs": 0.17128896713256836,
+      "p95_abs": 0.9948065131902695,
+      "max_abs": 5.326752662658691,
+      "fraction_gt_1e-6": 1.0,
+      "fraction_gt_1e-3": 0.996514947934162
+    },
+    "probability_gap": {
+      "mean_abs": 0.014059821945279749,
+      "median_abs": 0.0006951689720153809,
+      "p95_abs": 0.08097850531339645,
+      "max_abs": 0.8684792518615723,
+      "fraction_gt_1e-6": 0.9987403426268056,
+      "fraction_gt_1e-3": 0.4247984548202889
+    }
+  },
+  "ranking": {
+    "ordered": {
+      "MRR": 0.27736834059909765,
+      "mean_rank": 35.124538125629826,
+      "num_queries": 11908,
+      "num_negatives_per_query": 1000,
+      "tie_policy": "average rank: 1 + count(greater) + 0.5 * count(equal)",
+      "queries_with_ties": 0,
+      "fraction_queries_with_ties": 0.0,
+      "Hits@10": 0.5086496472959355,
+      "Hits@50": 0.8208767215317434,
+      "Hits@100": 0.9085488747060799
+    },
+    "symmetric": {
+      "MRR": 0.26666454025857006,
+      "mean_rank": 35.635455156197516,
+      "num_queries": 11908,
+      "num_negatives_per_query": 1000,
+      "tie_policy": "average rank: 1 + count(greater) + 0.5 * count(equal)",
+      "queries_with_ties": 0,
+      "fraction_queries_with_ties": 0.0,
+      "Hits@10": 0.5010077258985556,
+      "Hits@50": 0.8184413839435674,
+      "Hits@100": 0.9079610345985892
+    }
+  },
+  "grouped_auc_ap": {
+    "ordered": {
+      "AUC": 0.9556372509683753,
+      "AP": 0.032293793814372015
+    },
+    "symmetric": {
+      "AUC": 0.9570556869122796,
+      "AP": 0.036038168869781374
+    },
+    "negative_to_positive_ratio": 1000.0,
+    "positive_prevalence": 0.000999000999000999,
+    "note": "AUC and AP use the same grouped negatives as ranking. AP depends on the reported class ratio; do not compare it with 1:1 AP without matching the ratio."
+  },
+  "negative_sampling": {
+    "shape": [
+      2,
+      11908,
+      1000
+    ],
+    "flatten_order": "query-major, then negative-within-query",
+    "corruption_direction": "target",
+    "anchor_mismatches": 0,
+    "out_of_range": 0,
+    "self_loops": 0,
+    "known_positive_overlaps": 0,
+    "queries_with_duplicates": 0,
+    "duplicate_items": 0,
+    "valid": true
+  },
+  "efficiency": {
+    "parameters": 189443,
+    "checkpoint_bytes": 770650,
+    "profile_mode": "uncached",
+    "profile_scope": "end_to_end_node_encoding_and_edge_scoring",
+    "timing_valid": true,
+    "profile_candidates": 4096,
+    "ordered_candidate_forward": {
+      "repeats": 20,
+      "edges": 4096,
+      "p50_seconds": 0.008723949998966418,
+      "p95_seconds": 0.011069404999216204,
+      "edges_per_second_p50": 469512.09033583174,
+      "peak_memory_bytes": 162699776,
+      "cpu_rss_before_bytes": 910905344,
+      "cpu_rss_after_bytes": 910921728,
+      "cpu_rss_delta_bytes": 16384,
+      "cpu_lifetime_peak_rss_bytes": 919982080,
+      "python_tracemalloc_peak_bytes": 19310,
+      "cuda_allocated_before_bytes": 40669184,
+      "cuda_allocated_peak_bytes": 162699776,
+      "cuda_allocated_increment_bytes": 122030592,
+      "cuda_reserved_before_bytes": 180355072,
+      "cuda_reserved_peak_bytes": 180355072,
+      "cuda_reserved_increment_bytes": 0
+    },
+    "symmetric_candidate_forward": {
+      "repeats": 20,
+      "edges": 4096,
+      "p50_seconds": 0.01572555000166176,
+      "p95_seconds": 0.019817585000055263,
+      "edges_per_second_p50": 260467.83734541337,
+      "peak_memory_bytes": 162896384,
+      "cpu_rss_before_bytes": 910946304,
+      "cpu_rss_after_bytes": 910946304,
+      "cpu_rss_delta_bytes": 0,
+      "cpu_lifetime_peak_rss_bytes": 919982080,
+      "python_tracemalloc_peak_bytes": 9127,
+      "cuda_allocated_before_bytes": 40669184,
+      "cuda_allocated_peak_bytes": 162896384,
+      "cuda_allocated_increment_bytes": 122227200,
+      "cuda_reserved_before_bytes": 182452224,
+      "cuda_reserved_peak_bytes": 182452224,
+      "cuda_reserved_increment_bytes": 0
+    },
+    "note": "Cached scoring metrics are admissible only after the recorded logit-parity gate. Timing is publication-eligible only when timing_valid=true and profile scopes match across compared models. Cached timing excludes node-representation construction; uncached timing includes node encoding and edge scoring."
+  }
+}
+Saved external evaluation to G:\myProject\ASLAM-3\results\revision_2026\efficiency_profile_amazon_photo_uncached\seed_8_fe930420f79c\target_mixed.json

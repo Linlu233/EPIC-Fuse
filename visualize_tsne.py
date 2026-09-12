@@ -32,7 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--datasets",
         type=str,
-        default="Citeseer,DBLP,PubMed,amz_Photo,CoRA,Twitch_EN",
+        default="Citeseer,DBLP,PubMed,coauthor_cs,CoRA,Twitch_EN",
         help="Comma-separated dataset names.",
     )
     parser.add_argument(
@@ -86,7 +86,9 @@ def default_batch_size(dataset_name: str) -> int:
         "Citeseer": 16384,
         "DBLP": 16384,
         "PubMed": 16384,
+        "amazon_photo": 16384,
         "amz_Photo": 16384,
+        "coauthor_cs": 16384,
         "CoRA": 4096,
         "Twitch_EN": 8192,
     }

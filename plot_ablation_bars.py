@@ -33,11 +33,11 @@ ALL_DATASETS = [
         "plus_key": "PubMed",
     },
     {
-        "label": "amz_Photo",
-        "compare_file": "formal_amz_photo_compare_runs10_epochs401_pat20_seed2_h64_b16384.json",
-        "plus_file": "formal_amz_photo_aslam_plus_runs10_epochs401_pat20_seed2_h64_b16384.json",
-        "compare_key": "amz_Photo",
-        "plus_key": "amz_Photo",
+        "label": "coauthor_cs",
+        "compare_file": "revision_2026/canonical_results/formal_coauthor_cs_compare_runs10_epochs401_pat20_seed2_h64_b16384.json",
+        "plus_file": "revision_2026/canonical_results/formal_coauthor_cs_aslam_plus_runs10_epochs401_pat20_seed2_h64_b16384.json",
+        "compare_key": "coauthor_cs",
+        "plus_key": "coauthor_cs",
     },
     {
         "label": "CoRA",
@@ -80,8 +80,9 @@ DISPLAY_LABELS = {
     "Citeseer": "Citeseer",
     "DBLP": "DBLP",
     "PubMed": "PubMed",
-    "amz_Photo": "Amazon Photo",
-    "CoRA": "Cora",
+    "coauthor_cs": "Coauthor CS",
+    "amz_Photo": "Coauthor CS",
+    "CoRA": "CoRA",
     "Twitch_EN": "Twitch-EN",
 }
 
@@ -112,7 +113,7 @@ def parse_args() -> argparse.Namespace:
         "--datasets",
         type=str,
         default=",".join(DEFAULT_DATASET_ORDER),
-        help="Comma-separated dataset keys to include, e.g. DBLP,PubMed,amz_Photo,CoRA,Twitch_EN.",
+        help="Comma-separated dataset keys to include, e.g. DBLP,PubMed,coauthor_cs,CoRA,Twitch_EN.",
     )
     parser.add_argument(
         "--full_model_label",
