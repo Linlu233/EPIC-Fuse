@@ -1,5 +1,0 @@
-
-=== attempt 1 started 2026-08-18T15:15:29.160066+00:00 ===
-["C:\\Users\\linlu\\miniconda3\\envs\\ASLAM_THC\\python.exe", "G:\\myProject\\ASLAM-3\\scripts\\audit_paired_run.py", "G:\\myProject\\ASLAM-3\\results\\revision_2026\\formal_training\\formal_coauthor_cs_paired_checkpoint_manifest.json", "--expected-seeds", "2-11", "--expected-core-sha256", "8117927C0327D4E2E3191ED2366214ED2D771E7221BF4B7B1850DDB07E682153", "--output", "G:\\myProject\\ASLAM-3\\results\\revision_2026\\audit_coauthor_cs_paired_run.json"]
-paired-run audit PASS: results/revision_2026/audit_coauthor_cs_paired_run.json
-=== attempt 1 finished 2026-08-18T15:15:30.208071+00:00 rc=0 ===

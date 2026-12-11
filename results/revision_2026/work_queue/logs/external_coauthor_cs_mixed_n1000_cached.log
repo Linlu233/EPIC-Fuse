@@ -1,5 +1,0 @@
-
-=== attempt 1 started 2026-08-18T15:15:30.226355+00:00 ===
-["C:\\Users\\linlu\\miniconda3\\envs\\ASLAM_THC\\python.exe", "G:\\myProject\\ASLAM-3\\scripts\\run_external_evaluation_suite.py", "G:\\myProject\\ASLAM-3\\results\\revision_2026\\formal_checkpoints_paired\\coauthor_cs", "--output-dir", "G:\\myProject\\ASLAM-3\\results\\revision_2026\\external_eval_coauthor_cs_mixed_n1000_cached", "--device", "cuda:0", "--strategies", "mixed", "--batch-size", "16384", "--ranking-negatives", "1000", "--corruption-direction", "target", "--ks", "10,50,100", "--scoring-mode", "cached", "--cache-parity-edges", "256", "--cache-parity-atol", "1e-5", "--cache-parity-rtol", "1e-5", "--profile-mode", "none", "--fail-fast"]
-Suite status: G:\myProject\ASLAM-3\results\revision_2026\external_eval_coauthor_cs_mixed_n1000_cached\suite_status.json
-=== attempt 1 finished 2026-08-18T16:09:58.589509+00:00 rc=0 ===

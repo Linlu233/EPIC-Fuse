@@ -1,8 +1,0 @@
-
-=== attempt 1 started 2026-08-24T20:29:52.393136+00:00 ===
-["C:\\Users\\linlu\\miniconda3\\envs\\ASLAM_THC\\python.exe", "G:\\myProject\\ASLAM-3\\scripts\\analyze_efficiency_results.py"]
-C:\Users\linlu\miniconda3\envs\ASLAM_THC\lib\site-packages\scipy\stats\_axis_nan_policy.py:523: RuntimeWarning: Precision loss occurred in moment calculation due to catastrophic cancellation. This occurs when the data are nearly identical. Results may be unreliable.
-  res = hypotest_fun_out(*samples, **kwds)
-Wrote G:\myProject\ASLAM-3\results\revision_2026\efficiency_statistics.json
-Wrote G:\myProject\ASLAM-3\results\revision_2026\efficiency_statistics.md
-=== attempt 1 finished 2026-08-24T20:29:54.428259+00:00 rc=0 ===

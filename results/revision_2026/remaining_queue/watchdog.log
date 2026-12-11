@@ -1,7 +1,0 @@
-2026-08-20T00:01:02.049309+00:00 launched worker pid=127360 restart=0
-2026-08-20T00:12:18.098689+00:00 launched worker pid=138568 restart=0
-2026-08-20T00:22:42.401690+00:00 launched worker pid=73484 restart=0
-2026-08-22T14:07:00.828448+00:00 launched worker pid=102904 restart=0
-2026-08-23T15:51:04.648011+00:00 launched worker pid=148336 restart=0
-2026-08-24T07:07:22.598564+00:00 launched worker pid=21860 restart=0
-2026-08-24T20:30:15.634109+00:00 worker exited pid=21860 rc=0 queue_state=completed
